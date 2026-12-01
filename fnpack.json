@@ -161,18 +161,18 @@
       "source_author_url": "https://github.com/bekafka/FnDepot",
       "releases": {
         "1.0.0": {
-          "changelog": "重建发布",
-          "updated_at": "2026-12-01T12:04:44Z",
+          "changelog": "Actions v7/v8 验证",
+          "updated_at": "2026-12-01T12:57:39Z",
           "packages": {
             "x86": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/CloudflareIP-v1.0.0/CloudflareIP-1.0.0-x86.fpk",
-              "sha256": "3ad70a4a33807a78656907a009643b1dede710d4151dbc4d3750413545be4e54",
-              "size": 3171292
+              "sha256": "7bb2226be2d266979ce80471816ba158d57b4dbec06fa10f89e78d7334664af2",
+              "size": 3171244
             },
             "arm": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/CloudflareIP-v1.0.0/CloudflareIP-1.0.0-arm.fpk",
-              "sha256": "91858d440ca815e20feede2ef86aad47d2eaed426d7864c46a73ad3cff137ac2",
-              "size": 2873883
+              "sha256": "ea90f760634a90a0b6907e189fd7d95afb499c3f9f972b077a25d8651560c027",
+              "size": 2873831
             }
           }
         }
