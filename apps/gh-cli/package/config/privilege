@@ -1,0 +1,7 @@
+{
+    "defaults": {
+        "run-as": "package"
+    },
+    "username": "gh-cli",
+    "groupname": "gh-cli"
+}
