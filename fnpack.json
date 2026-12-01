@@ -121,18 +121,18 @@
       "source_author_url": "https://github.com/pnpm/pnpm",
       "releases": {
         "12.22.0": {
-          "changelog": "重建发布",
-          "updated_at": "2026-12-01T12:11:00Z",
+          "changelog": "并发验证 A",
+          "updated_at": "2026-12-01T12:49:26Z",
           "packages": {
             "x86": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.22.0/pnpm-12.22.0-x86.fpk",
-              "sha256": "98c64f14d73ea2780ee55d3397d62f712b42cc0e0d8c1e572fd7ab23ab048349",
-              "size": 31398480
+              "sha256": "a5c44c8e91936228be08cafc5299b28cd9100620f61eb598cc52e5ed9ff43d73",
+              "size": 31398563
             },
             "arm": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.22.0/pnpm-12.22.0-arm.fpk",
-              "sha256": "379dc9f0cd2136ce5a790cc12158a792c2cea1d3e85df7a380644ab00ac9e569",
-              "size": 28886819
+              "sha256": "656311a5ef8d0c5adf567d37a537afc9a7d005e966d791fc8546022966a336d4",
+              "size": 28886747
             }
           }
         }
