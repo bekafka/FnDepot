@@ -732,18 +732,18 @@
           }
         },
         "0.1.5235": {
-          "changelog": "跟随上游 v0.1.5235：Updated the Devin's mover provider to require version 0.1.49 or later, ensuring Gemini thought signatures are included in client history.",
-          "updated_at": "2026-12-01T02:13:22Z",
+          "changelog": "重建发布",
+          "updated_at": "2026-12-01T12:07:28Z",
           "packages": {
             "x86": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5235/Magpie-0.1.5235-x86.fpk",
-              "sha256": "e1906f6a546e06caa4178853ccba809975c8585de1678e0a155c635bc89f6518",
-              "size": 44372962
+              "sha256": "d950af1f1270638292f846627e874a526b91f0a687afb192e92bda65bf87da96",
+              "size": 44372705
             },
             "arm": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5235/Magpie-0.1.5235-arm.fpk",
-              "sha256": "62d4c6e295b2c3d17de47691bb9a8ab0ad8846aeb7a2ab16924d3b251c86d900",
-              "size": 41457614
+              "sha256": "b105558f299b6cb1515937b477a6eb8d4b237f452d2735d6c9a17b04e0c0c4a4",
+              "size": 41457259
             }
           }
         }
