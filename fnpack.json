@@ -202,18 +202,18 @@
       "source_author_url": "https://github.com/astral-sh/uv",
       "releases": {
         "0.13.10": {
-          "changelog": "重建发布",
-          "updated_at": "2026-12-01T12:04:22Z",
+          "changelog": "并发验证 B",
+          "updated_at": "2026-12-01T12:49:05Z",
           "packages": {
             "x86": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.10/uvbin-0.13.10-x86.fpk",
-              "sha256": "dfa339789a19d13ee46d6313af0779bb1299db0e37de5c751e34dfab3a79ee67",
-              "size": 17588642
+              "sha256": "c286a9cd072f9511031d337ca474565b508d7dde3debbc431860692cd6dfc89d",
+              "size": 17588727
             },
             "arm": {
               "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.10/uvbin-0.13.10-arm.fpk",
-              "sha256": "e667840fdd87e512bc2a8559363c27efdf9362e73b9fbccdc8775b49456af24f",
-              "size": 17135216
+              "sha256": "dea6ecc07f455e32f0a42aa68e5636798ab8718c9dbe3b90c68d9ce61608a23c",
+              "size": 17135330
             }
           }
         }
