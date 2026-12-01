@@ -52,7 +52,7 @@ jobs:
       matrix: ${{ steps.decide.outputs.matrix }}
       count: ${{ steps.decide.outputs.count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: 逐个应用判定
         id: decide
@@ -246,7 +246,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    uses: bekafka/FnFactory/.github/workflows/_build-fpk.yml@v7
+    uses: bekafka/FnFactory/.github/workflows/_build-fpk.yml@v8
     with:
       app_key:      ${{ matrix.app }}
       version:      ${{ matrix.version }}
