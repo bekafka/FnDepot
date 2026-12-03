@@ -248,6 +248,22 @@
               "size": 17135330
             }
           }
+        },
+        "0.13.12": {
+          "changelog": "跟随上游 0.13.12：Update the latest managed CPython 3.11 through 3.16 builds to include OpenSSL 3.5.10 ([astral-sh/uv#23494](https://github.com/astral-sh/uv/pull/23494))",
+          "updated_at": "2026-12-03T15:11:42Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.12/uvbin-0.13.12-x86.fpk",
+              "sha256": "b4118dcad714dd54784c40504b5b1df8627c42473db0a9853233ed97f67c47b9",
+              "size": 17808923
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.12/uvbin-0.13.12-arm.fpk",
+              "sha256": "09ea9f5ce3adb8fb274de096d99e017e1fcdc838adbbc2d084e6837c5bc4e0be",
+              "size": 17223103
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
