@@ -90,6 +90,22 @@
               "size": 41457259
             }
           }
+        },
+        "0.1.5531": {
+          "changelog": "跟随上游 v0.1.5531：Gateway now ensures a slow-starting model shared by multiple groups is only initialized by one request at a time.",
+          "updated_at": "2026-12-03T15:08:44Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5531/Magpie-0.1.5531-x86.fpk",
+              "sha256": "dbef41a1a6f1f4682e856bc899eddb948fb3fec941d47473b0954c5a50ea6193",
+              "size": 45715582
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5531/Magpie-0.1.5531-arm.fpk",
+              "sha256": "904a6771c983175a4d10baf924dca1da2a075fcafecb13fd96605f9c859c3570",
+              "size": 42703531
+            }
+          }
         }
       },
       "service_port": "3430",
