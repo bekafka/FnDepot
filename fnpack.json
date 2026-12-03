@@ -151,6 +151,22 @@
               "size": 28886747
             }
           }
+        },
+        "12.26.0": {
+          "changelog": "跟随上游 v12.26.0：pnpm can install command-line tools such as jq, ripgrep, and the GitHub CLI from the archives their publishers release. `pnpm add gh@aqua:cli/cli` adds `\"gh\": \"aqua:cli/cli@^2.106.",
+          "updated_at": "2026-12-03T15:10:17Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.26.0/pnpm-12.26.0-x86.fpk",
+              "sha256": "1360791c649c34129619d8ab79d26dc5fe4a2a117dc6f22ec001406b55d7e181",
+              "size": 28053373
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.26.0/pnpm-12.26.0-arm.fpk",
+              "sha256": "c71a8e5fd4932cb111d79ab67a4eb1528d11eb1e5f148bb51e4108e533d61a6f",
+              "size": 26169931
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
