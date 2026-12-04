@@ -106,6 +106,22 @@
               "size": 42703531
             }
           }
+        },
+        "0.1.5666": {
+          "changelog": "跟随上游 v0.1.5666：Remote Magpie Ollama models now appear separately from your own models.",
+          "updated_at": "2026-12-04T20:53:50Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5666/Magpie-0.1.5666-x86.fpk",
+              "sha256": "c1aa42e172f1c136a7a5239d2b97e1ef3df1125af7b016a192a8c32ef3874092",
+              "size": 46375271
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5666/Magpie-0.1.5666-arm.fpk",
+              "sha256": "b9a73a537d76ab2a46338488866c5299e3e517abe01c3a1e69db96fa2f5190e0",
+              "size": 43326578
+            }
+          }
         }
       },
       "service_port": "3430",
