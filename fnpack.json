@@ -183,6 +183,22 @@
               "size": 26169931
             }
           }
+        },
+        "12.27.0": {
+          "changelog": "跟随上游 v12.27.0：Added the `gh-release:` protocol. It installs a command-line tool from the assets of a GitHub repository's releases, for a tool the aqua registry has no entry for, such as `pnpm ad",
+          "updated_at": "2026-12-04T20:55:13Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.27.0/pnpm-12.27.0-x86.fpk",
+              "sha256": "0fb799bb891d513232265246b2c8ef16169473bd59bb461d7b7c41b3ebe7c0e1",
+              "size": 28541355
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.27.0/pnpm-12.27.0-arm.fpk",
+              "sha256": "d934ea5add000d5a1e4144941bd800f12ab5379a7183d33b5d42f81e17d29729",
+              "size": 26599583
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
