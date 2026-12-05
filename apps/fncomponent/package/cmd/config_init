@@ -1,0 +1,4 @@
+#!/bin/bash
+# 设置页打开前：无需准备（当前配置由 config_callback 从 config.env 回填）。
+set -u
+exit 0

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-accent="indigo" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>fnOS组件库</title>
+<link rel="stylesheet" href="./fncomponent.css">
+</head>
+<body class="has-dock">
+<div class="app">
+  <aside data-slot="sidebar"></aside>
+  <section class="main">
+    <header data-slot="topbar"></header>
+    <main class="content"></main>
+    <div data-slot="dock"></div>
+  </section>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

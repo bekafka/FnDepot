@@ -1,0 +1,63 @@
+#!/bin/bash
+# 安装后：建运行目录、把向导里的端口落成 config.env、做一次启动前预检。
+# 向导值只在 callback 里可见（install_init 看不到），所以配置一律在这里落盘。
+set -u
+APPNAME="fncomponent"
+PKGVAR="${TRIM_PKGVAR:?}"
+APPDEST="${TRIM_APPDEST:?}"
+CONF="$PKGVAR/config.env"
+LOG="$PKGVAR/info.log"
+TMPLOG="${TRIM_TEMP_LOGFILE:-}"
+DEFAULT_PORT=28996
+GATEWAY_PREFIX="/app/$APPNAME"
+
+emit() {
+  printf '%s - [install] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG" 2>/dev/null || true
+  [ -n "$TMPLOG" ] && printf '[install] %s\n' "$*" >> "$TMPLOG" 2>/dev/null || true
+  echo "[install] $*"
+}
+
+port_free() { ! ss -ltn 2>/dev/null | grep -qE "[:.]$1[[:space:]]"; }
+
+mkdir -p "$PKGVAR/home" "$PKGVAR/tmp" 2>/dev/null || { emit "创建数据目录失败：$PKGVAR"; exit 1; }
+chmod 700 "$PKGVAR" 2>/dev/null || true
+
+PORT="${wizard_port:-$DEFAULT_PORT}"
+case "$PORT" in
+  ''|*[!0-9]*) emit "端口 ${PORT:-（空）} 非法，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT" ;;
+esac
+if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then
+  emit "端口 $PORT 越界，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT"
+fi
+
+# 端口被占就顺延（本应用同时挂 socket，端口只是调试入口，顺延不影响桌面访问）
+if ! port_free "$PORT"; then
+  emit "端口 $PORT 已被占用，尝试顺延"
+  base="$PORT"
+  for i in $(seq 1 20); do
+    cand=$((base + i))
+    [ "$cand" -gt 65535 ] && break
+    if port_free "$cand"; then PORT="$cand"; emit "改用端口 $PORT"; break; fi
+  done
+fi
+
+TMP_CONF="$CONF.tmp.$$"
+{
+  printf 'FNCOMPONENT_PORT=%s\n' "$PORT"
+  printf 'FNCOMPONENT_GATEWAY_PREFIX=%s\n' "$GATEWAY_PREFIX"
+} > "$TMP_CONF" 2>/dev/null || { emit "写配置失败：$CONF"; exit 1; }
+chmod 0644 "$TMP_CONF" 2>/dev/null || true
+mv -f "$TMP_CONF" "$CONF" 2>/dev/null || { emit "落配置失败：$CONF"; exit 1; }
+emit "配置已写入 $CONF（端口 $PORT，网关前缀 $GATEWAY_PREFIX）"
+
+CMD_DIR="$(dirname "$0")"
+[ -f "$CMD_DIR/main" ] || CMD_DIR="/var/apps/$APPNAME/cmd"
+if [ -f "$CMD_DIR/main" ]; then
+  if ! bash "$CMD_DIR/main" bootstrap >> "$LOG" 2>&1; then
+    emit "安装期预检未通过（不影响安装：首次启动会再试一次，详见 $LOG）"
+  fi
+fi
+
+emit "安装完成：桌面「$([ -n "$APPDEST" ] && echo fnOS组件库)」入口走网关 socket，直连调试地址 http://<NAS-IP>:$PORT/"
+emit "本应用只读静态页面，不写用户数据；卸载默认保留日志，可选完全卸载"
+exit 0

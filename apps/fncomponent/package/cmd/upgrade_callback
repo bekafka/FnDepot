@@ -1,0 +1,43 @@
+#!/bin/bash
+# 升级后：新载荷已就位。保留用户配置（config.env），清掉旧 socket，做一次预检。
+# 不自动启动：应用中心会按原有运行状态自己拉起。
+set -u
+APPNAME="fncomponent"
+PKGVAR="${TRIM_PKGVAR:?}"
+APPDEST="${TRIM_APPDEST:?}"
+LOG="$PKGVAR/info.log"
+TMPLOG="${TRIM_TEMP_LOGFILE:-}"
+CONF="$PKGVAR/config.env"
+
+emit() {
+  printf '%s - [upgrade] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG" 2>/dev/null || true
+  [ -n "$TMPLOG" ] && printf '[upgrade] %s\n' "$*" >> "$TMPLOG" 2>/dev/null || true
+  echo "[upgrade] $*"
+}
+
+mkdir -p "$PKGVAR/home" "$PKGVAR/tmp" 2>/dev/null || true
+
+if [ -s "$CONF" ]; then
+  emit "沿用已有配置 $CONF"
+else
+  printf 'FNCOMPONENT_PORT=28996\nFNCOMPONENT_GATEWAY_PREFIX=/app/%s\n' "$APPNAME" > "$CONF" 2>/dev/null || true
+  emit "没有配置（首次安装即升级？），写入默认值"
+fi
+
+# 旧版本留下的 socket 属于上一个进程，新进程启动前必须清掉，否则 bind 会失败。
+# 若应用还在跑（理论上升级前会被停），不要动它的 socket。
+CMD_DIR="$(dirname "$0")"
+[ -f "$CMD_DIR/main" ] || CMD_DIR="/var/apps/$APPNAME/cmd"
+if [ -f "$CMD_DIR/main" ] && bash "$CMD_DIR/main" status >/dev/null 2>&1; then
+  emit "应用仍在运行，保留现有 socket（新进程启动前会自己清理）"
+else
+  rm -f "$APPDEST/app.sock" 2>/dev/null || true
+fi
+if [ -f "$CMD_DIR/main" ]; then
+  bash "$CMD_DIR/main" bootstrap >> "$LOG" 2>&1 \
+    && emit "升级后预检通过" \
+    || emit "升级后预检未通过（启动时会再试一次，详见 $LOG）"
+fi
+
+emit "升级完成：配置与日志保留在 $PKGVAR"
+exit 0

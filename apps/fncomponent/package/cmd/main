@@ -1,0 +1,272 @@
+#!/bin/bash
+# ==============================================================================
+# fncomponent · 生命周期入口（start / stop / status / bootstrap）
+#
+# 规范：FnFactory/specs/lifecycle.md，坑位都是飞牛上实测过的：
+#   · pid 身份校验：/proc/<pid>/exe 两侧 readlink -f 后再比，还要对 cwd 与 cmdline，
+#     否则 TRIM_APPDEST 的软链/真实路径差异会把「正在跑」误判成「没在跑」。
+#   · 孤儿清扫遍历 /proc 比 exe，不用 pgrep（飞牛上进程 comm 会被改写）。
+#   · 就绪判据：网关 socket 上的 /healthz（桌面走 socket，TCP 只是调试入口，
+#     端口被占时服务会降级成 socket-only，所以不能只探 TCP）。
+#   · 端口/前缀一律从 config.env 现读，用户改过就按用户的来。
+#   · status 契约：0 = 运行中，3 = 未运行（写反会让应用中心显示已停止）。
+# ==============================================================================
+set -u
+
+APPNAME="fncomponent"
+PREFIX="FNCOMPONENT"
+
+APPDEST="${TRIM_APPDEST:-/var/apps/$APPNAME/target}"
+PKGVAR="${TRIM_PKGVAR:-/var/apps/$APPNAME/var}"
+
+ENTRY_REL="server/serve.py"
+ENTRY="$APPDEST/$ENTRY_REL"
+SOCK="$APPDEST/app.sock"
+RUNTIME_BIN="/usr/bin/python3"
+RUNTIME_REAL="$(readlink -f "$RUNTIME_BIN" 2>/dev/null || printf '%s' "$RUNTIME_BIN")"
+
+DEFAULT_PORT=28996
+DEFAULT_GATEWAY_PREFIX="/app/$APPNAME"
+READY_TIMEOUT=45
+LOG_MAX_BYTES=5242880
+
+LOG_FILE="$PKGVAR/info.log"
+PID_FILE="$PKGVAR/app.pid"
+CONF="$PKGVAR/config.env"
+
+mkdir -p "$PKGVAR" 2>/dev/null || true
+
+log_msg() { printf '%s - %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE" 2>/dev/null || true; }
+resolve_path() { readlink -f "$1" 2>/dev/null || printf '%s' "$1"; }
+check_process() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
+
+# 读配置：先取默认值，再 source config.env，最后按 PREFIX_* 逐项覆盖。
+# 不能反过来（历史上就是这样把 PORT 读成别的键的）。
+load_config() {
+  PORT="$DEFAULT_PORT"
+  GATEWAY_PREFIX="$DEFAULT_GATEWAY_PREFIX"
+  LOG_MAX_BYTES_DEFAULT="$LOG_MAX_BYTES"
+
+  if [ -r "$CONF" ]; then
+    # shellcheck disable=SC1090
+    . "$CONF"
+  else
+    log_msg "缺少 $CONF（install_callback 没跑？），使用内置默认值"
+  fi
+
+  local key var
+  for key in PORT GATEWAY_PREFIX LOG_MAX_BYTES; do
+    var="${PREFIX}_${key}"
+    if [ -n "${!var:-}" ]; then
+      printf -v "$key" '%s' "${!var}"
+    fi
+  done
+
+  case "${PORT:-}" in
+    ''|*[!0-9]*) log_msg "非法端口 ${PORT:-（空）}，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT" ;;
+    *) if [ "$PORT" -lt 1 ] || [ "$PORT" -gt 65535 ]; then
+         log_msg "端口越界 $PORT，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT"
+       fi ;;
+  esac
+  case "${GATEWAY_PREFIX:-}" in
+    /*) ;;
+    *) GATEWAY_PREFIX="$DEFAULT_GATEWAY_PREFIX" ;;
+  esac
+  case "${LOG_MAX_BYTES:-}" in
+    ''|*[!0-9]*) LOG_MAX_BYTES="$LOG_MAX_BYTES_DEFAULT" ;;
+  esac
+  [ "${LOG_MAX_BYTES:-0}" -gt 0 ] 2>/dev/null || LOG_MAX_BYTES="$LOG_MAX_BYTES_DEFAULT"
+}
+
+rotate_logs() {
+  local size
+  [ -f "$LOG_FILE" ] || return 0
+  size="$(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0)"
+  [ "${size:-0}" -le "${LOG_MAX_BYTES:-5242880}" ] && return 0
+  mv -f "$LOG_FILE" "$LOG_FILE.1" 2>/dev/null || : > "$LOG_FILE"
+  : > "$LOG_FILE"
+  chmod 0644 "$LOG_FILE" 2>/dev/null || true
+  log_msg "日志已轮转（> ${LOG_MAX_BYTES} 字节），上一份保留为 info.log.1"
+}
+
+mkdir_runtime_dirs() {
+  mkdir -p "$PKGVAR/home" "$PKGVAR/tmp" 2>/dev/null || true
+}
+
+# ── 进程身份 ────────────────────────────────────────────────────────────────
+# entry 模式（解释器 + 脚本）要三样同时对上：exe 是 python3、cwd 是 APPDEST、
+# cmdline 里有 APPDEST 下的入口脚本。只看 pid 存活是不够的（pid 会被复用）。
+check_identity() {
+  local pid="$1" exe cmd cwd
+  [ -r "/proc/$pid/exe" ] || return 1
+  exe="$(resolve_path "$(readlink "/proc/$pid/exe" 2>/dev/null)")"
+  [ -n "$exe" ] && [ "$exe" = "$RUNTIME_REAL" ] || return 1
+  cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+  case "$cmd" in *"$ENTRY"*) ;; *) return 1 ;; esac
+  cwd="$(resolve_path "/proc/$pid/cwd" 2>/dev/null)"
+  case "$cwd" in "$APPDEST"|"$APPDEST"/*) ;; *) return 1 ;; esac
+  return 0
+}
+
+find_orphans() {
+  local pid exe cmd cwd
+  for pid in $(ls /proc 2>/dev/null | grep -E '^[0-9]+$'); do
+    [ "$pid" = "$$" ] && continue
+    [ -r "/proc/$pid/exe" ] || continue
+    exe="$(resolve_path "$(readlink "/proc/$pid/exe" 2>/dev/null)")"
+    [ "$exe" = "$RUNTIME_REAL" ] || continue
+    cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+    case "$cmd" in *"$ENTRY"*) ;; *) continue ;; esac
+    cwd="$(resolve_path "/proc/$pid/cwd" 2>/dev/null)"
+    case "$cwd" in "$APPDEST"|"$APPDEST"/*) ;; *) continue ;; esac
+    printf '%s\n' "$pid"
+  done
+}
+
+port_in_use() { ss -ltn 2>/dev/null | grep -qE "[:.]$1[[:space:]]"; }
+port_owner() {
+  ss -ltnp 2>/dev/null | grep -E "[:.]$1[[:space:]]" | sed -n 's/.*users:((\(.*\))).*/\1/p' | head -n 1
+}
+
+# 健康端点：优先走网关 socket（桌面真实路径），再退到 TCP 调试端口。
+health_code() {
+  local code
+  if [ -S "$SOCK" ]; then
+    code="$(curl -s -o /dev/null -m 2 -w '%{http_code}' \
+      --unix-socket "$SOCK" "http://localhost${GATEWAY_PREFIX}/healthz" 2>/dev/null || true)"
+    [ "$code" = "200" ] && { printf '200'; return 0; }
+  fi
+  curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:${PORT}/healthz" 2>/dev/null || true
+}
+
+wait_ready() {
+  local pid="$1" waited=0 code=""
+  while [ "$waited" -lt "$READY_TIMEOUT" ]; do
+    if ! check_process "$pid"; then
+      log_msg "进程在启动窗口内退出（见 $LOG_FILE）"
+      return 1
+    fi
+    code="$(health_code)"
+    if [ "$code" = "200" ]; then
+      log_msg "就绪（${waited}s）：socket $SOCK，调试端口 http://0.0.0.0:$PORT/（/healthz 200）"
+      return 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  log_msg "等待 ${READY_TIMEOUT}s 仍未就绪（/healthz ${code:-000}）"
+  return 1
+}
+
+start_process() {
+  local pid
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then
+      log_msg "已在运行（pid=$pid），跳过启动"
+      return 0
+    fi
+    rm -f "$PID_FILE"
+  fi
+  for pid in $(find_orphans); do
+    if check_identity "$pid"; then
+      log_msg "发现身份匹配的存量进程 pid=$pid，复用它"
+      printf '%s\n' "$pid" > "$PID_FILE"
+      return 0
+    fi
+  done
+
+  load_config
+  mkdir_runtime_dirs
+  rotate_logs
+
+  [ -x "$RUNTIME_BIN" ] || { log_msg "找不到解释器 $RUNTIME_BIN（fnOS 自带 python3 缺失？）"; return 1; }
+  [ -f "$ENTRY" ] || { log_msg "找不到入口 $ENTRY（payload 缺失？）"; return 1; }
+  rm -f "$SOCK" 2>/dev/null || true
+
+  if port_in_use "$PORT"; then
+    log_msg "警告：调试端口 $PORT 已被占用（$(port_owner "$PORT")），服务将降级为 socket-only；桌面访问不受影响"
+  fi
+
+  log_msg "启动：$RUNTIME_BIN $ENTRY（socket $SOCK，端口 $PORT，前缀 $GATEWAY_PREFIX）"
+  # cd 到 APPDEST：serve.py 用相对路径找 ../www 与 ../app.sock，也让身份校验的 cwd 判据成立。
+  # 环境变量名带应用前缀，只能经 export "${PREFIX}_KEY=value" 注入（不能写成赋值前缀）。
+  ( cd "$APPDEST" || exit 1
+    export HOME="$PKGVAR/home" TMPDIR="$PKGVAR/tmp"
+    export "${PREFIX}_PORT=$PORT" "${PREFIX}_GATEWAY_PREFIX=$GATEWAY_PREFIX"
+    exec "$RUNTIME_BIN" "$ENTRY" ) >> "$LOG_FILE" 2>&1 &
+  pid=$!
+  printf '%s\n' "$pid" > "$PID_FILE"
+
+  if wait_ready "$pid"; then
+    return 0
+  fi
+  log_msg "启动失败，回收 pid=$pid 及其子进程"
+  kill -TERM "$pid" 2>/dev/null
+  sleep 1
+  check_process "$pid" && kill -KILL "$pid" 2>/dev/null
+  for pid in $(find_orphans); do kill -TERM "$pid" 2>/dev/null; done
+  rm -f "$PID_FILE"
+  return 1
+}
+
+stop_process() {
+  local pid waited=0 opid
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then
+      log_msg "停止 pid=$pid"
+      kill -TERM "$pid" 2>/dev/null
+      while [ "$waited" -lt 15 ] && check_process "$pid"; do sleep 1; waited=$((waited + 1)); done
+      if check_process "$pid"; then
+        log_msg "SIGTERM 超时，SIGKILL pid=$pid"
+        kill -KILL "$pid" 2>/dev/null
+        sleep 1
+      fi
+    else
+      log_msg "pid 文件指向的进程不存在或身份不符（pid=${pid:-空}），跳过"
+    fi
+    rm -f "$PID_FILE"
+  fi
+
+  for opid in $(find_orphans); do
+    log_msg "清理孤儿进程 pid=$opid"
+    kill -TERM "$opid" 2>/dev/null
+  done
+  sleep 1
+  for opid in $(find_orphans); do
+    log_msg "孤儿进程未退出，SIGKILL pid=$opid"
+    kill -KILL "$opid" 2>/dev/null
+  done
+  rm -f "$SOCK" 2>/dev/null || true
+  return 0
+}
+
+status_process() {
+  local pid
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then return 0; fi
+  fi
+  for pid in $(find_orphans); do return 0; done
+  return 3
+}
+
+# 安装期预检（install_callback 调用）：只查解释器、入口、配置，不起服务。
+bootstrap_process() {
+  load_config
+  mkdir_runtime_dirs
+  [ -x "$RUNTIME_BIN" ] || { log_msg "引导失败：找不到 $RUNTIME_BIN"; return 1; }
+  [ -f "$ENTRY" ] || { log_msg "引导失败：找不到 $ENTRY"; return 1; }
+  [ -f "$APPDEST/www/index.html" ] || { log_msg "引导失败：找不到 $APPDEST/www/index.html"; return 1; }
+  log_msg "安装期预检完成：端口 $PORT，网关前缀 $GATEWAY_PREFIX，入口 $ENTRY"
+  return 0
+}
+
+case "${1:-}" in
+  start)     start_process ;;
+  stop)      stop_process ;;
+  status)    status_process ;;
+  bootstrap) bootstrap_process ;;
+  *)         echo "usage: $0 {start|stop|status|bootstrap}"; exit 1 ;;
+esac

@@ -1,0 +1,18 @@
+{
+  ".url": {
+    "fncomponent.Application": {
+      "title": "fnOS组件库",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "port": "28996",
+      "gatewayPrefix": "/app/fncomponent",
+      "gatewaySocket": "app.sock",
+      "url": "/app/fncomponent/",
+      "allUsers": true,
+      "control": {
+        "accessPerm": "readonly"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+#!/bin/bash
+# 安装前：只做不依赖包内文件的准备（install_init 看不到 target/ 里的包文件）。
+set -u
+PKGVAR="${TRIM_PKGVAR:?}"
+mkdir -p "$PKGVAR" 2>/dev/null || true
+exit 0

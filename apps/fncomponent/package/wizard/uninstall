@@ -1,0 +1,27 @@
+[
+  {
+    "stepTitle": "卸载 fnOS组件库",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_uninstall_mode",
+        "label": "卸载方式",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留配置卸载（config.env 与日志都留着，重装后继续用）",
+            "value": "keep"
+          },
+          {
+            "label": "完全卸载（删除配置、日志与运行状态）",
+            "value": "purge"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "本应用不产生用户数据（纯静态只读页面），两种方式都不会动你的文件。"
+      }
+    ]
+  }
+]

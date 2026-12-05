@@ -1,0 +1,8 @@
+#!/bin/bash
+# 升级前：只记一笔，不动用户配置（真正动作在 upgrade_callback）。
+set -u
+LOG="${TRIM_TEMP_LOGFILE:-}"
+[ -n "$LOG" ] && printf '%s - [upgrade] 开始升级：保留 config.env\n' \
+  "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG" 2>/dev/null
+echo "[upgrade] 开始升级：保留 config.env"
+exit 0
