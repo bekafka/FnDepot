@@ -44,6 +44,7 @@ payload/                  由 packaging/build.sh 拷进 app/ 的载荷
 packaging/build.sh        载荷生产线（校验必需文件 → 拷贝 → 写 PROVENANCE.json）
 build-local.sh            本地出包：build.sh → 组装工作区 → 注入占位符 → fnpack build
 tests/accept.sh           装机后自证：状态 / 端点 / 页面与静态资源 / 生命周期 / 运维项
+tests/smoke.mjs           不装机的回归：最小 DOM 替身 import 真 app.js，179 项断言（含手机抽屉导航）
 ```
 
 ## 响应式断点
