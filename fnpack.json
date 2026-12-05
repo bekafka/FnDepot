@@ -507,7 +507,24 @@
       "maintainer_url": "https://github.com/bekafka/FnDepot",
       "source_author": "agegr",
       "source_author_url": "https://github.com/agegr/pi-web",
-      "releases": {},
+      "releases": {
+        "0.21.0": {
+          "changelog": "跟进上游 pi-web 0.21.0（引擎 1.8.0）。设置项文案精简。",
+          "updated_at": "2026-12-05T03:47:01Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.21.0/PiWeb-0.21.0-x86.fpk",
+              "sha256": "33f283dc723acc093ef18f506ef0b04f623a7ea040f59d5605d622a26d39f45c",
+              "size": 99668268
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.21.0/PiWeb-0.21.0-arm.fpk",
+              "sha256": "12f565bbdb4ed184dd45aae6638ca66277f5f8983071ccef6355c900c82ce321",
+              "size": 96954942
+            }
+          }
+        }
+      },
       "service_port": "30141",
       "readme_url": "assets/PiWeb/README.md"
     }
