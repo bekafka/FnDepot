@@ -1,0 +1,19 @@
+appname               = PiWeb
+version               = ${VERSION}
+display_name          = Pi Web
+desc                  = "<p>Pi Coding Agent 的网页界面，在浏览器里跟 AI 助手对话、跑命令。</p><p>本应用以 <b>root</b> 运行，能读写 NAS 上任意文件；建议设置访问口令。</p><p>源作者：<a href='https://github.com/agegr/pi-web'>agegr/pi-web</a>，本包由 bekafka 打包。</p>"
+platform              = ${PLATFORM}
+source                = thirdparty
+maintainer            = bekafka
+maintainer_url        = https://github.com/bekafka/FnDepot
+distributor           = bekafka
+distributor_url       = https://github.com/bekafka/FnDepot
+source_author         = agegr
+source_author_url     = https://github.com/agegr/pi-web
+desktop_uidir         = ui
+desktop_applaunchname = PiWeb.main
+ctl_stop              = true
+checkport             = false
+disable_authorization_path = false
+install_dep_apps      = nodejs_v26
+changelog             = ${CHANGELOG}

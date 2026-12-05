@@ -1,0 +1,27 @@
+[
+  {
+    "stepTitle": "卸载 PiWeb",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_uninstall_mode",
+        "label": "卸载方式",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留配置卸载（重装后继续用）",
+            "value": "keep"
+          },
+          {
+            "label": "完全卸载（删除应用全部数据）",
+            "value": "purge"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "两种方式都不会碰你指定的 Pi 配置目录。"
+      }
+    ]
+  }
+]

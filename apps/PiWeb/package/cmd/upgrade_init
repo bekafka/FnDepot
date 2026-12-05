@@ -1,0 +1,3 @@
+#!/bin/bash
+# 升级前：无准备动作（旧 server 目录在 upgrade_callback 里整体替换）
+exit 0

@@ -1,0 +1,37 @@
+#!/bin/bash
+# 升级后：
+#   1) 用新的 server.tar.gz 整体替换 target/server（旧版本残留一律清掉，避免新旧文件混装）
+#   2) 重跑 apply-config 的 config 分支（保留用户已填的端口/目录/口令）
+#   3) 同步桌面入口端口
+# 引擎配置目录（PIWEB_AGENT_DIR）不在包内，完全不动 —— 升级后会话/密钥都还在。
+set -u
+APPNAME="PiWeb"
+PKGVAR="${TRIM_PKGVAR:?}"
+APPDEST="${TRIM_APPDEST:?}"
+LOG="$PKGVAR/info.log"
+UI_CONFIG="$APPDEST/ui/config"
+PAYLOAD="$APPDEST/server.tar.gz"
+
+log() { printf '%s - [upgrade] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"; }
+
+if [ -f "$PAYLOAD" ]; then
+  log "替换 server 目录"
+  rm -rf "$APPDEST/server"
+  if ! tar -xzf "$PAYLOAD" -C "$APPDEST" >> "$LOG" 2>&1; then
+    log "载荷解压失败：$PAYLOAD"; exit 1
+  fi
+  rm -f "$PAYLOAD"
+fi
+
+[ -f "$APPDEST/server/bin/pi-web.js" ] || { log "升级后找不到 server/bin/pi-web.js"; exit 1; }
+
+if [ -x "$APPDEST/apply-config.sh" ]; then
+  bash "$APPDEST/apply-config.sh" config || log "apply-config 失败（沿用旧配置）"
+fi
+
+PORT="$(sed -n 's/^PIWEB_PORT=//p' "$PKGVAR/config.env" 2>/dev/null | tail -n 1)"
+if [ -n "$PORT" ] && [ -f "$UI_CONFIG" ]; then
+  sed -i -E "s/(\"port\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")/\1$PORT\2/" "$UI_CONFIG" 2>/dev/null || true
+fi
+log "升级完成"
+exit 0

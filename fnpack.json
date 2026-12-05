@@ -486,6 +486,30 @@
       },
       "service_port": "23080",
       "readme_url": "assets/OES3D/README.md"
+    },
+    "PiWeb": {
+      "display_name": "Pi Web",
+      "desc": "Pi Coding Agent 的网页界面：在浏览器里跟 AI 助手对话、让它跑命令改文件，引擎复用你已装的 Pi（会话、模型、扩展、技能都还是原来那套）。以 root 运行才能跨进飞牛家目录读写项目文件，请务必设访问口令、勿暴露公网。",
+      "platform": [
+        "arm",
+        "x86"
+      ],
+      "categories": [
+        "编程开发"
+      ],
+      "icon_url": "assets/PiWeb/ICON.PNG",
+      "run_as": "root",
+      "install_type": "",
+      "is_docker": false,
+      "distributor": "bekafka",
+      "distributor_url": "https://github.com/bekafka/FnDepot",
+      "maintainer": "bekafka",
+      "maintainer_url": "https://github.com/bekafka/FnDepot",
+      "source_author": "agegr",
+      "source_author_url": "https://github.com/agegr/pi-web",
+      "releases": {},
+      "service_port": "30141",
+      "readme_url": "assets/PiWeb/README.md"
     }
   }
 }

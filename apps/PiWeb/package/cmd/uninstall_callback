@@ -1,0 +1,116 @@
+#!/bin/bash
+# 卸载后：
+#   keep  （默认）→ 什么都不删，重装即沿用配置与数据
+#   purge        → 删干净：@appdata/PiWeb、@appconf/PiWeb、@apphome/PiWeb、@appmeta/PiWeb、
+#                  @appshare/PiWeb（引擎配置目录若是里面，只保留它），用户的 ~/.pi 一律不碰
+#
+# 规范：FnFactory/specs/uninstall.md
+# 路径护栏固定为 /vol1/@appdata/*；home tmp config.env piweb-password.txt 换成要删的相对路径。
+set -u
+
+PKGVAR="${TRIM_PKGVAR:-}"
+MODE="${wizard_uninstall_mode:-keep}"
+
+# 归一化后再做前缀判断，防止 TRIM_PKGVAR 带 .. 绕过 case 匹配
+if [ -n "$PKGVAR" ]; then
+  PKGVAR="$(readlink -f "$PKGVAR" 2>/dev/null || printf '%s' "$PKGVAR")"
+fi
+
+log() {
+  printf '%s - [uninstall] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" \
+    >> "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null || true
+  echo "[uninstall] $1"
+}
+
+AGENT_DIR=""
+[ -r "${PKGVAR:-}/config.env" ] && \
+  AGENT_DIR="$(sed -n 's/^PIWEB_AGENT_DIR=//p' "$PKGVAR/config.env" 2>/dev/null | tail -n 1)"
+
+case "$MODE" in
+  purge)
+    # 完全卸载 = 把本应用自己的痕迹清干净：
+    #   /vol1/@appdata/PiWeb   整个应用数据目录（配置、口令、home、tmp、日志、pid）
+    #   /vol1/@appconf|@apphome|@appmeta/PiWeb   App Center 建的三个目录
+    #   /vol1/@appshare/PiWeb  共享目录（引擎配置目录在里面则只保留它）
+    # 明确不碰：用户自己的 ~/.pi（会话、密钥、已装引擎）
+    case "$PKGVAR" in
+      /vol1/@appdata/*) ;;
+      *)
+        log "PKGVAR 不在预期路径（${PKGVAR:-空}），为安全起见跳过删除"
+        PKGVAR=""
+        ;;
+    esac
+    # 再挡一次「直接删到 @appdata 根」：目录名不能为空、也不能正好是 @appdata
+    if [ -n "$PKGVAR" ]; then
+      case "$(basename "$PKGVAR")" in
+        ""|"@appdata"|"."|"..") log "PKGVAR 解析异常（$PKGVAR），跳过删除"; PKGVAR="" ;;
+      esac
+    fi
+    if [ -n "$PKGVAR" ]; then
+        log "完全卸载：删除应用数据目录 $PKGVAR（不碰 ~/.pi）"
+        rm -rf "${PKGVAR:?}" 2>/dev/null || true
+        if [ -e "$PKGVAR" ]; then
+          log "警告：$PKGVAR 未能删净，残留：$(ls -A "$PKGVAR" 2>/dev/null | tr '\n' ' ')"
+        else
+          log "已删除：$PKGVAR"
+        fi
+    fi
+
+    # App Center 给应用建的三个目录：@appconf / @apphome / @appmeta
+    APP="$(basename "${TRIM_APPDEST:-/var/apps/PiWeb}")"
+    for pair in "/vol1/@appconf:$APP" "/vol1/@apphome:$APP" "/vol1/@appmeta:$APP"; do
+      base="${pair%%:*}"; name="${pair##*:}"
+      case "$base" in /vol1/@appconf|/vol1/@apphome|/vol1/@appmeta) ;; *) continue ;; esac
+      case "$name" in ""|"@"*|"."|"..") continue ;; esac
+      target="$base/$name"
+      if [ -d "$target" ] || [ -L "$target" ]; then
+        rm -rf "$target" 2>/dev/null || true
+        [ -e "$target" ] && log "警告：$target 未能删净" || log "已删除：$target"
+      else
+        log "不存在，跳过：$target"
+      fi
+    done
+
+    # 共享目录 /vol1/@appshare/PiWeb：删，但引擎配置目录若在里面就保留它那一层
+    SHARE="${TRIM_DATA_SHARE_PATHS:-}"
+    SHARE="${SHARE%%:*}"
+    [ -n "$SHARE" ] || SHARE="/vol1/@appshare/PiWeb"
+    SHARE="$(readlink -f "$SHARE" 2>/dev/null || printf '%s' "$SHARE")"
+    case "$SHARE" in
+      /vol1/@appshare/*) ;;
+      *) SHARE="" ;;
+    esac
+    case "$(basename "${SHARE:-none}")" in
+      ""|"@appshare"|"."|"..") [ -n "$SHARE" ] && { log "共享目录解析异常（$SHARE），跳过"; SHARE=""; } ;;
+    esac
+    if [ -n "$SHARE" ] && [ -d "$SHARE" ]; then
+      KEEP=""
+      if [ -n "$AGENT_DIR" ]; then
+        case "$AGENT_DIR" in
+          "$SHARE"|"$SHARE"/*)
+            rel="${AGENT_DIR#"$SHARE"}"; rel="${rel#/}"
+            KEEP="$SHARE/${rel%%/*}"
+            ;;
+        esac
+      fi
+      if [ -n "$KEEP" ]; then
+        log "清空共享目录 $SHARE（保留引擎配置目录 $KEEP 及其内容）"
+        for entry in "$SHARE"/* "$SHARE"/.[!.]* "$SHARE"/..?*; do
+          [ -e "$entry" ] || continue
+          [ "$entry" = "$KEEP" ] && continue
+          rm -rf "$entry" 2>/dev/null || true
+        done
+      else
+        log "删除共享目录：$SHARE"
+        rm -rf "${SHARE:?}" 2>/dev/null || true
+      fi
+      [ -e "$KEEP" ] && log "已保留：$KEEP"
+    elif [ -n "$SHARE" ]; then
+      log "共享目录不存在，跳过：$SHARE"
+    fi
+    ;;
+  *)
+    log "保留配置卸载：应用数据原样保留（含口令与日志），重装后继续使用"
+    ;;
+esac
+exit 0

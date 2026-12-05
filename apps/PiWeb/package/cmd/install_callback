@@ -1,0 +1,56 @@
+#!/bin/bash
+# 安装后：
+#   1) 把载荷 server.tar.gz 解到 target/server（这一步必须在 target 里做，install_init 看不到）
+#   2) 建运行目录
+#   3) 向导值 → config.env
+#   4) 把实际端口同步进桌面入口 ui/config
+#
+# 本应用以 root 运行（privilege: run-as=root），所以不需要 chown 回应用用户。
+set -u
+APPNAME="PiWeb"
+PKGVAR="${TRIM_PKGVAR:?}"
+APPDEST="${TRIM_APPDEST:?}"
+LOG="$PKGVAR/info.log"
+UI_CONFIG="$APPDEST/ui/config"
+PAYLOAD="$APPDEST/server.tar.gz"
+
+log() { printf '%s - [install] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG"; }
+
+mkdir -p "$PKGVAR/tmp" "$PKGVAR/home" || exit 1
+
+# ── 解载荷 ─────────────────────────────────────────────────────────────────────
+if [ -f "$PAYLOAD" ]; then
+  log "解压载荷 server.tar.gz（解开约 380MB，稍等）"
+  if ! tar -xzf "$PAYLOAD" -C "$APPDEST" >> "$LOG" 2>&1; then
+    log "载荷解压失败：$PAYLOAD"; exit 1
+  fi
+  rm -f "$PAYLOAD"
+  log "载荷已解开：$(du -sh "$APPDEST/server" 2>/dev/null | cut -f1)"
+elif [ ! -f "$APPDEST/server/bin/pi-web.js" ]; then
+  log "既没有 server.tar.gz 也没有 server/bin/pi-web.js，包不完整"; exit 1
+fi
+
+if [ ! -f "$APPDEST/server/bin/pi-web.js" ]; then
+  log "解压后仍找不到 server/bin/pi-web.js，安装失败"; exit 1
+fi
+
+# ── 向导值 → 配置 ──────────────────────────────────────────────────────────────
+if [ ! -x "$APPDEST/apply-config.sh" ]; then
+  log "缺少 $APPDEST/apply-config.sh，安装失败"; exit 1
+fi
+bash "$APPDEST/apply-config.sh" install || { log "apply-config 失败"; exit 1; }
+
+# ── 桌面入口端口 ───────────────────────────────────────────────────────────────
+PORT="$(sed -n 's/^PIWEB_PORT=//p' "$PKGVAR/config.env" | tail -n 1)"
+AGENT_DIR="$(sed -n 's/^PIWEB_AGENT_DIR=//p' "$PKGVAR/config.env" | tail -n 1)"
+if [ -n "$PORT" ] && [ -f "$UI_CONFIG" ]; then
+  if sed -i -E "s/(\"port\"[[:space:]]*:[[:space:]]*\")[^\"]*(\")/\1$PORT\2/" "$UI_CONFIG" 2>/dev/null; then
+    log "桌面入口端口已同步为 $PORT"
+  else
+    log "警告：未能同步桌面入口端口（$UI_CONFIG 不可写？）"
+  fi
+fi
+
+log "安装完成：port=$PORT agent_dir=$AGENT_DIR"
+log "提示：本应用以 root 运行，能读写 NAS 上的任意文件并执行命令；网络位置不可信时请设访问口令"
+exit 0

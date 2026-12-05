@@ -15,6 +15,15 @@
     "  note                人读备注。"
   ],
   "apps": {
+    "PiWeb": {
+      "enabled": true,
+      "upstream_repo": "agegr/pi-web",
+      "include_prerelease": false,
+      "tag_pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "cooldown_hours": 12,
+      "changelog_from": "release_body",
+      "note": "包版本必须等于上游版本：VERSION 同时当 ghcr 镜像 tag 与 git tag 用，镜像里带着同 tag 的 node_modules，做安全修订须走本地 build-local.sh。载荷零编译，从 ghcr 镜像 /app 层抽取。"
+    },
     "Magpie": {
       "enabled": true,
       "upstream_repo": "yetone/magpie",

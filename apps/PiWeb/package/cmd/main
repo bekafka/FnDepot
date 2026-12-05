@@ -1,0 +1,502 @@
+#!/bin/bash
+# ==============================================================================
+# PiWeb · 生命周期入口（start / stop / status）
+#
+# 由 FnFactory 规范模板生成：specs/lifecycle.md
+# 占位符由 tools/scaffold-lifecycle.sh 替换；替换后请过一遍「应用定制区」。
+#
+# 这个骨架解决的都是飞牛上实测踩过的坑，别随手删：
+#   · pid 身份要校验（/proc/<pid>/exe 两边 readlink -f 再比），否则 TRIM_APPDEST
+#     的软链/真实路径差异会把"正在跑"误判成"没在跑"。
+#   · 孤儿兜底不要用 `pgrep -x node`：飞牛上 node 的 comm 是 "MainThread"，
+#     一个都匹配不到。一律遍历 /proc 比对 exe。
+#   · 就绪判据用应用自己的健康端点，端口现读配置（用户可能改过）。
+#   · 启动失败要回收自己拉起的进程，不留半状态。
+# ==============================================================================
+set -u
+
+# ── 应用定制区（scaffold 会替换；也能手工填） ─────────────────────────────────
+APPNAME="PiWeb"
+PREFIX="PIWEB"                 # 配置变量前缀：${PREFIX}_PORT / ${PREFIX}_FIX_PERMISSIONS …
+MODE="entry"                     # entry（解释器+脚本）| binary（包内自带可执行文件）
+ENTRY="server/bin/pi-web.js"                   # MODE=entry 时的入口文件（相对 APPDEST）；binary 填空
+LAUNCH_CMD='exec "$RUNTIME_BIN" "$ENTRY"'             # 真正拉起进程的命令（在 APPDEST 下用 bash -c 执行）
+OWN_BINS="."             # 包内自有二进制（相对 APPDEST，空格分隔），孤儿清理按 exe 精确匹配
+HEALTH_PATH=""       # 就绪探测路径，例如 /healthz；空 = 只探测端口
+DEFAULT_PORT="30141"     # 端口默认值（不要用 8080/8000 这类热门端口）
+RUNTIME_BIN="/var/apps/nodejs_v26/target/bin/node"       # entry 模式的解释器；scaffold 默认 nodejs_v24 的 node，Python 应用传 python3
+# 兼容旧模板变量名：MODE=binary 时忽略
+NODE_BIN="$RUNTIME_BIN"
+
+# ── 路径 ─────────────────────────────────────────────────────────────────────
+PKGVAR="${TRIM_PKGVAR:-/var/apps/$APPNAME/var}"
+APPDEST="${TRIM_APPDEST:-/var/apps/$APPNAME/target}"
+LOG_FILE="$PKGVAR/info.log"
+PID_FILE="$PKGVAR/app.pid"
+PERM_FIX_PID="$PKGVAR/perm-fix.pid"
+PERM_SCAN_STAMP="$PKGVAR/.perm-scan"
+CONF="$PKGVAR/config.env"
+PW_FILE="$PKGVAR/piweb-password.txt"
+READY_TIMEOUT=45
+
+mkdir -p "$PKGVAR" 2>/dev/null || true
+
+log_msg() { printf '%s - %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" >> "$LOG_FILE"; }
+resolve_path() { readlink -f "$1" 2>/dev/null || printf '%s' "$1"; }
+check_process() { [ -n "${1:-}" ] && kill -0 "$1" 2>/dev/null; }
+
+# 读配置：先 source config.env，再逐项取 PREFIX_* 默认值。
+# 注意：不能先取默认值再 source，也不能复用同一个局部变量名去间接展开，
+# 否则 PREFIX_PORT 会拿到别的键（历史上就是这样把 PORT 读成 MAX_OLD_SPACE=512 的）。
+load_config() {
+  local key var
+  PORT="$DEFAULT_PORT"
+  FIX_PERMISSIONS=1
+  PERM_FIX_INTERVAL=30
+  SAVE_DIRS=""
+  LOG_MAX_BYTES=5242880
+  MAX_OLD_SPACE=512
+  NODE_MAJOR=26
+  AGENT_DIR="/vol1/@appshare/PiWeb/.pi/agent"
+  LAN_ACCESS="true"
+  ALLOWED_HOSTS=""
+  IDLE_TIMEOUT_MS=0
+  CODEMODE_WORKERS=2
+  PASSWORD_SET=0
+
+  if [ -r "$CONF" ]; then
+    # shellcheck disable=SC1090
+    . "$CONF"
+  else
+    log_msg "缺少 $CONF（install_callback 没跑？），使用内置默认值"
+  fi
+
+  for key in PORT FIX_PERMISSIONS PERM_FIX_INTERVAL SAVE_DIRS LOG_MAX_BYTES MAX_OLD_SPACE \
+             NODE_MAJOR AGENT_DIR LAN_ACCESS ALLOWED_HOSTS IDLE_TIMEOUT_MS CODEMODE_WORKERS PASSWORD_SET; do
+    var="${PREFIX}_${key}"
+    if [ -n "${!var:-}" ]; then
+      printf -v "$key" '%s' "${!var}"
+    fi
+  done
+
+  case "${PORT:-}" in
+    ''|*[!0-9]*) log_msg "非法端口 ${PORT:-（空）}，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT" ;;
+    *) [ "$PORT" -ge 1 ] && [ "$PORT" -le 65535 ] || {
+         log_msg "端口越界 ${PORT}，回退到 $DEFAULT_PORT"; PORT="$DEFAULT_PORT"; } ;;
+  esac
+  case "${PERM_FIX_INTERVAL:-}" in
+    ''|*[!0-9]*) PERM_FIX_INTERVAL=30 ;;
+  esac
+  [ "${PERM_FIX_INTERVAL:-30}" -gt 0 ] 2>/dev/null || PERM_FIX_INTERVAL=30
+  case "${MAX_OLD_SPACE:-}" in
+    ''|*[!0-9]*) MAX_OLD_SPACE=512 ;;
+  esac
+  [ "${MAX_OLD_SPACE:-512}" -gt 0 ] 2>/dev/null || MAX_OLD_SPACE=512
+
+  # 运行时按配置拼：config.env 里 PIWEB_NODE_MAJOR=22 就能回退到 nodejs_v22。
+  # 必须在这里重算，否则 check_identity/find_orphans 会拿模板里写死的解释器去比。
+  case "${NODE_MAJOR:-}" in ''|*[!0-9]*) NODE_MAJOR=26 ;; esac
+  if [ "$MODE" = "entry" ]; then
+    RUNTIME_BIN="/var/apps/nodejs_v${NODE_MAJOR}/target/bin/node"
+    NODE_BIN="$RUNTIME_BIN"
+  fi
+  [ "${AGENT_DIR:-}" ] || AGENT_DIR="/vol1/@appshare/PiWeb/.pi/agent"
+}
+
+# 把 ~ 展开成家目录（应用以 root 运行，HOME 就是 /root；向导里写 ~/.pi 时按此展开）
+expand_home() { # $1 = 路径
+  case "$1" in
+    "~")   printf '%s' "${HOME:-/root}" ;;
+    "~/"*) printf '%s/%s' "${HOME:-/root}" "${1#\~/}" ;;
+    *)     printf '%s' "$1" ;;
+  esac
+}
+
+# 应用自己的环境变量都放这里（PATH / DATA_DIR / HOME / TMPDIR …）
+build_env() {
+  load_config
+  local runtime_dir=""
+  [ -n "${RUNTIME_BIN:-}" ] && runtime_dir="$(dirname "$RUNTIME_BIN")"
+  export PATH="${runtime_dir:+$runtime_dir:}/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+  export HOME="$PKGVAR/home"
+  export TMPDIR="$PKGVAR/tmp"
+  export "PIWEB_DATA_DIR=$PKGVAR/data"
+  if [ "$MODE" = "entry" ] && [ "${RUNTIME_BIN##*/}" = "node" ]; then
+    export NODE_OPTIONS="${NODE_OPTIONS:-} --max-old-space-size=${MAX_OLD_SPACE:-512}"
+  fi
+  # ── Pi Web 自己的环境变量 ────────────────────────────────────────────────
+  export PORT
+  if [ "${LAN_ACCESS:-true}" = "true" ]; then
+    export PI_WEB_HOSTNAME="0.0.0.0"
+  else
+    export PI_WEB_HOSTNAME="127.0.0.1"
+  fi
+  export PI_WEB_NO_OPEN=1
+  export PI_WEB_SKIP_VERSION_CHECK=1          # 版本跟得当 FnFactory 的事，别让它自己 npm update
+  export PI_WEB_IDLE_TIMEOUT_MS="${IDLE_TIMEOUT_MS:-0}"
+  export PI_CODING_AGENT_DIR="$(expand_home "$AGENT_DIR")"
+  export PI_CODEMODE_MAX_WORKERS="${CODEMODE_WORKERS:-2}"
+  [ -n "${ALLOWED_HOSTS:-}" ] && export PI_WEB_ALLOWED_HOSTS="$ALLOWED_HOSTS"
+  unset PI_WEB_PASSWORD
+  if [ "${PASSWORD_SET:-0}" = "1" ] && [ -r "$PW_FILE" ]; then
+    PI_WEB_PASSWORD="$(head -n 1 "$PW_FILE")"
+    [ -n "$PI_WEB_PASSWORD" ] && export PI_WEB_PASSWORD
+  fi
+  export NODE_ENV=production
+}
+
+mkdir_runtime_dirs() {
+  mkdir -p "$PKGVAR/data" "$PKGVAR/tmp" "$PKGVAR/home" 2>/dev/null || true
+  if [ -n "${SAVE_DIRS:-}" ]; then
+    local -a save_dirs=()
+    read -r -a save_dirs <<< "$SAVE_DIRS"
+    [ "${#save_dirs[@]}" -gt 0 ] && mkdir -p "${save_dirs[@]}" 2>/dev/null || true
+  fi
+}
+
+# ── 身份校验：exe 归一化后等于预期，且（entry 模式）cwd 与入口都对得上 ─────────
+check_identity() {
+  local pid="$1" exe want cmd cwd
+  [ -r "/proc/$pid/exe" ] || return 1
+  exe="$(resolve_path "$(readlink "/proc/$pid/exe" 2>/dev/null)")"
+  if [ "$MODE" = "binary" ]; then
+    want="$(resolve_path "$APPDEST/${OWN_BINS%% *}")"
+    [ -n "$exe" ] && [ "$exe" = "$want" ] || return 1
+    cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+    case "$cmd" in *"$APPDEST"*) return 0 ;; *) return 1 ;; esac
+  else
+    want="$(resolve_path "$RUNTIME_BIN")"
+    [ -n "$exe" ] && [ "$exe" = "$want" ] || return 1
+    cwd="$(resolve_path "$(readlink "/proc/$pid/cwd" 2>/dev/null)")"
+    [ "$cwd" = "$(resolve_path "$APPDEST")" ] || return 1
+    cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+    case "$cmd" in *"$ENTRY"*) return 0 ;; *) return 1 ;; esac
+  fi
+}
+
+# 孤儿兜底：遍历 /proc 按 exe 精确匹配（不用 pgrep，见文件头）
+find_orphans() {
+  local pid exe want own
+  for pid in $(ls /proc 2>/dev/null | grep -E '^[0-9]+$'); do
+    [ "$pid" = "$$" ] && continue
+    [ "$(stat -c %u "/proc/$pid" 2>/dev/null)" = "$(id -u)" ] || continue
+    [ -r "/proc/$pid/exe" ] || continue
+    exe="$(resolve_path "$(readlink "/proc/$pid/exe" 2>/dev/null)")"
+    [ -n "$exe" ] || continue
+    if [ "$MODE" = "binary" ]; then
+      for own in $OWN_BINS; do
+        [ "$exe" = "$(resolve_path "$APPDEST/$own")" ] && { printf '%s\n' "$pid"; break; }
+      done
+    else
+      [ "$exe" = "$(resolve_path "$RUNTIME_BIN")" ] || continue
+      check_identity "$pid" && printf '%s\n' "$pid"
+    fi
+  done
+}
+
+port_in_use() {
+  case "${1:-}" in ''|*[!0-9]*) return 1 ;; esac
+  ss -ltn 2>/dev/null | grep -qE "[:.]${1}[[:space:]]"
+}
+
+wait_ready() {
+  local pid="$1" waited=0
+  while [ "$waited" -lt "$READY_TIMEOUT" ]; do
+    check_process "$pid" || { log_msg "进程在启动窗口内退出（见 $LOG_FILE）"; return 1; }
+    if [ -n "$HEALTH_PATH" ] && command -v curl >/dev/null 2>&1 \
+       && curl -fsS -m 2 "http://127.0.0.1:$PORT$HEALTH_PATH" >/dev/null 2>&1; then
+      log_msg "就绪（${waited}s）port=$PORT"; return 0
+    fi
+    if [ -z "$HEALTH_PATH" ] && port_in_use "$PORT"; then
+      log_msg "端口已监听（${waited}s）port=$PORT"; return 0
+    fi
+    sleep 1; waited=$((waited + 1))
+  done
+  log_msg "等待 ${READY_TIMEOUT}s 仍未就绪"; return 1
+}
+
+# ── 日志轮转：超过上限就留一份 .1 ────────────────────────────────────────────
+rotate_logs() {
+  local size
+  [ -f "$LOG_FILE" ] || return 0
+  size="$(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0)"
+  [ "${size:-0}" -le "${LOG_MAX_BYTES:-5242880}" ] && return 0
+  mv -f "$LOG_FILE" "$LOG_FILE.1" 2>/dev/null || : > "$LOG_FILE"
+  : > "$LOG_FILE"
+  log_msg "日志已轮转（> ${LOG_MAX_BYTES:-5242880} 字节），上一份保留为 info.log.1"
+}
+
+# ── 用户数据目录权限修正 ─────────────────────────────────────────────────────
+# 飞牛 data-share 的权限层会把应用新建的文件强制成 0700（umask 无效，chmod 有效），
+# 结果同机其他应用用户读不了。启动修一遍 + 跟随服务存活轮询修新文件。
+fix_permissions_once() {
+  [ "${FIX_PERMISSIONS:-1}" = "1" ] || return 0
+  [ -n "${SAVE_DIRS:-}" ] || return 0
+  local d scanned=0
+  local -a dirs=()
+  read -r -a dirs <<< "$SAVE_DIRS"
+
+  # 第一次全量扫一遍；之后只处理比上次扫描更新的文件，避免每 30s 遍历几万文件。
+  local -a newer=()
+  [ -f "$PERM_SCAN_STAMP" ] && newer=(-newer "$PERM_SCAN_STAMP")
+
+  for d in "${dirs[@]}"; do
+    [ -d "$d" ] || continue
+    scanned=1
+    find "$d" -xdev "${newer[@]}" -type d ! -perm -o+rx -exec chmod 0755 {} + 2>/dev/null || true
+    find "$d" -xdev "${newer[@]}" -type f ! -perm -o+r -exec chmod 0644 {} + 2>/dev/null || true
+  done
+  [ "$scanned" = "1" ] && : > "$PERM_SCAN_STAMP" 2>/dev/null || true
+}
+
+start_permission_fixer() {
+  local server_pid="$1" interval="${PERM_FIX_INTERVAL:-30}"
+  [ "${FIX_PERMISSIONS:-1}" = "1" ] && [ -n "${SAVE_DIRS:-}" ] || return 0
+  fix_permissions_once
+  (
+    while kill -0 "$server_pid" 2>/dev/null; do
+      sleep "$interval"
+      kill -0 "$server_pid" 2>/dev/null || break
+      fix_permissions_once
+    done
+  ) >/dev/null 2>&1 &
+  printf '%s' "$!" > "$PERM_FIX_PID"
+  log_msg "用户数据目录权限修正已启动（每 ${interval}s）"
+}
+
+stop_permission_fixer() {
+  [ -r "$PERM_FIX_PID" ] || return 0
+  local pid; pid="$(head -n 1 "$PERM_FIX_PID" | tr -d '[:space:]')"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null
+  rm -f "$PERM_FIX_PID"
+}
+
+# ── 首次启动的默认值（例如语言、主题）────────────────────────────────────────
+# 上游若没有对应的环境变量，就走它自己的 RPC/配置文件写一次，并落 marker 只做一次：
+# 用户以后自己改不会被覆盖，卸载重装也不会重置。
+init_first_run_defaults() {
+  local marker="$PKGVAR/.first-run-done"
+  [ -f "$marker" ] && return 0
+  # TODO(first-run): 应用特有的首启初始化（没有就删掉这段，marker 仍会写）
+  printf '%s\n' "$(date '+%Y-%m-%d %H:%M:%S')" > "$marker" 2>/dev/null || true
+}
+
+# ── start / stop / status ────────────────────────────────────────────────────
+# next-server 兜底：Next 会把进程标题改成 "next-server (vX)"，cmdline 里的入口路径
+# 就不见了，check_identity 因此认不出它。改用「同解释器 + cwd 在 APPDEST + cmdline 含 next」。
+find_next_server() {
+  local pid exe cwd cmd
+  for pid in $(ls /proc 2>/dev/null | grep -E '^[0-9]+$'); do
+    [ "$pid" = "$$" ] && continue
+    [ -r "/proc/$pid/exe" ] || continue
+    exe="$(resolve_path "$(readlink "/proc/$pid/exe" 2>/dev/null)")"
+    [ "$exe" = "$(resolve_path "$RUNTIME_BIN")" ] || continue
+    cwd="$(resolve_path "$(readlink "/proc/$pid/cwd" 2>/dev/null)")"
+    case "$cwd" in "$(resolve_path "$APPDEST")"*) ;; *) continue ;; esac
+    cmd="$(tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null)"
+    case "$cmd" in *next*) printf '%s\n' "$pid" ;; esac
+  done
+}
+
+# 让应用自己优雅收尾（有 run record 时）。失败不影响后面按 pid 收。
+stop_via_cli() {
+  [ "$MODE" = "entry" ] || return 0
+  [ -x "$RUNTIME_BIN" ] && [ -f "$APPDEST/$ENTRY" ] || return 0
+  (
+    cd "$APPDEST" || exit 0
+    build_env
+    "$RUNTIME_BIN" "$ENTRY" stop --port "$PORT"
+  ) >> "$LOG_FILE" 2>&1 || true
+}
+
+# ── 引擎（@earendil-works）解析 ─────────────────────────────────────────────────
+# pi-web 的前端靠 Node 库形式的引擎跑，不认宿主 PATH 里的 pi 命令。所以：
+#   · 优先用用户已装的那份（<agentDir>/install/releases/<ver>/node_modules/@earendil-works）
+#     —— 用户 upgrade pi 之后前端自动跟上，不会出现两份引擎版本打架；
+#   · 自带的那份打进包内，挪到 server/.engine-bundled 留作兜底；
+#   · 已装引擎起不来就自动回退自带引擎重试一次。
+ENGINE_SCOPE="node_modules/@earendil-works"
+ENGINE_FROM_INSTALLED=0
+
+engine_link_path()   { printf '%s' "$APPDEST/server/$ENGINE_SCOPE"; }
+engine_bundled_dir() { printf '%s' "$APPDEST/server/.engine-bundled"; }
+
+engine_required_version() {
+  sed -n 's/.*"@earendil-works\/pi-coding-agent"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+    "$APPDEST/server/package.json" 2>/dev/null | head -n 1
+}
+
+engine_version_of() { # $1 = .../node_modules/@earendil-works
+  sed -n 's/^[[:space:]]*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+    "$1/pi-coding-agent/package.json" 2>/dev/null | head -n 1
+}
+
+engine_installed_src() {
+  local base cur cand
+  base="$(expand_home "$AGENT_DIR")/install"
+  [ -d "$base" ] || return 1
+  cur="$(head -n 1 "$base/current-version" 2>/dev/null | tr -d '[:space:]')"
+  if [ -n "$cur" ]; then
+    cand="$base/releases/$cur/$ENGINE_SCOPE"
+    [ -d "$cand" ] && { printf '%s' "$cand"; return 0; }
+  fi
+  [ -d "$base/current-version/$ENGINE_SCOPE" ] && { printf '%s' "$base/current-version/$ENGINE_SCOPE"; return 0; }
+  for cand in $(ls -1r "$base/releases" 2>/dev/null); do
+    [ -d "$base/releases/$cand/$ENGINE_SCOPE" ] && { printf '%s' "$base/releases/$cand/$ENGINE_SCOPE"; return 0; }
+  done
+  return 1
+}
+
+engine_point() { # $1 = installed | bundled
+  local link bundled src ver want
+  link="$(engine_link_path)"; bundled="$(engine_bundled_dir)"
+  want="$(engine_required_version)"
+  if [ -d "$link" ] && [ ! -L "$link" ]; then
+    mkdir -p "$(dirname "$bundled")" 2>/dev/null || true
+    rm -rf "$bundled"
+    mv "$link" "$bundled" 2>/dev/null || { log_msg "引擎：无法把自带引擎挪到 $bundled"; return 1; }
+  fi
+  if [ "$1" = "installed" ]; then
+    src="$(engine_installed_src)" || { log_msg "引擎：$(expand_home "$AGENT_DIR")/install 下没有可用的已装引擎"; return 1; }
+    ver="$(engine_version_of "$src")"
+    if [ -n "$want" ] && [ "$ver" != "$want" ]; then
+      log_msg "引擎：已装的是 $ver，前端要求 $want，版本不符 → 改用包内自带引擎"
+      return 1
+    fi
+    ln -sfn "$src" "$link" || return 1
+    ENGINE_FROM_INSTALLED=1
+    log_msg "引擎：用已装的 $ver（$src）；前端要求 $want"
+    return 0
+  fi
+  [ -d "$bundled" ] || { log_msg "引擎：没有自带引擎可回退"; return 1; }
+  ln -sfn "$bundled" "$link" || return 1
+  ENGINE_FROM_INSTALLED=0
+  log_msg "引擎：用包内自带的 $want"
+  return 0
+}
+
+spawn_process() {
+  (
+    cd "$APPDEST" || exit 1
+    eval "$LAUNCH_CMD"
+  ) >> "$LOG_FILE" 2>&1 &
+  SPAWNED_PID=$!
+  printf '%s' "$SPAWNED_PID" > "$PID_FILE"
+}
+
+reap_spawned() {
+  [ -n "${SPAWNED_PID:-}" ] || return 0
+  kill -TERM "$SPAWNED_PID" 2>/dev/null
+  sleep 2
+  check_process "$SPAWNED_PID" && kill -KILL "$SPAWNED_PID" 2>/dev/null
+  for opid in $(find_orphans); do kill -TERM "$opid" 2>/dev/null; done
+  for opid in $(find_next_server); do kill -TERM "$opid" 2>/dev/null; done
+  rm -f "$PID_FILE"
+  SPAWNED_PID=""
+}
+
+start_process() {
+  local pid
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then
+      log_msg "已在运行（pid=$pid）"; return 0
+    fi
+    rm -f "$PID_FILE"
+  fi
+
+  build_env
+  mkdir_runtime_dirs
+  rotate_logs
+
+  if [ "$MODE" = "binary" ]; then
+    [ -x "$APPDEST/${OWN_BINS%% *}" ] || { log_msg "找不到可执行文件 $APPDEST/${OWN_BINS%% *}"; return 1; }
+  else
+    [ -f "$APPDEST/$ENTRY" ] || { log_msg "找不到入口 $APPDEST/$ENTRY"; return 1; }
+    [ -x "$RUNTIME_BIN" ] || { log_msg "找不到运行时 $RUNTIME_BIN"; return 1; }
+  fi
+
+  if port_in_use "$PORT"; then
+    log_msg "端口 $PORT 已被占用，拒绝启动。占用者：$(ss -ltnp 2>/dev/null | grep -E "[:.]${PORT}[[:space:]]" | head -n 1)"
+    return 1
+  fi
+
+  engine_point installed || engine_point bundled || { log_msg "引擎解析失败，无法启动"; return 1; }
+
+  spawn_process
+  if wait_ready "$SPAWNED_PID"; then
+    init_first_run_defaults
+    start_permission_fixer "$SPAWNED_PID"
+    return 0
+  fi
+
+  log_msg "启动失败，回收本次拉起的进程"
+  local used_installed="$ENGINE_FROM_INSTALLED"
+  reap_spawned
+
+  if [ "$used_installed" = "1" ] && engine_point bundled; then
+    log_msg "已装引擎起不来，改用包内自带引擎重试一次"
+    spawn_process
+    if wait_ready "$SPAWNED_PID"; then
+      init_first_run_defaults
+      start_permission_fixer "$SPAWNED_PID"
+      log_msg "提示：已装引擎不可用，当前跑的是包内自带引擎；建议把你的 pi 升级到与前端匹配的版本"
+      return 0
+    fi
+    log_msg "自带引擎也起不来，放弃"
+    reap_spawned
+  fi
+  return 1
+}
+
+stop_process() {
+  local pid waited=0
+  stop_permission_fixer
+
+  # 先让 pi-web 自己收：它按 <agentDir>/pi-web-run/*.json 认领并 SIGTERM 子进程，
+  # 比我们直接杀 pid 更干净（next-server 会被进程标题改名，我们的孤儿扫描认不出来）。
+  stop_via_cli
+
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then
+      log_msg "停止 pid=$pid"
+      kill -TERM "$pid" 2>/dev/null
+      while [ "$waited" -lt 15 ] && check_process "$pid"; do sleep 1; waited=$((waited + 1)); done
+      check_process "$pid" && { log_msg "TERM 无效，发送 KILL"; kill -KILL "$pid" 2>/dev/null; }
+    fi
+    rm -f "$PID_FILE"
+  fi
+  for pid in $(find_orphans); do
+    log_msg "清理孤儿进程 pid=$pid"
+    kill -TERM "$pid" 2>/dev/null
+  done
+  sleep 1
+  for pid in $(find_orphans); do kill -KILL "$pid" 2>/dev/null; done
+  for pid in $(find_next_server); do
+    log_msg "清理残留 next-server pid=$pid"
+    kill -TERM "$pid" 2>/dev/null
+  done
+  sleep 1
+  for pid in $(find_next_server); do kill -KILL "$pid" 2>/dev/null; done
+  return 0
+}
+
+# 官方契约（official-contract.md）：status 返回 0 = 运行中，3 = 未运行。
+# 早期 scaffold 模板写反了（3=运行中），会让应用中心在启动几秒后把应用判成已停止。
+status_process() {
+  local pid
+  if [ -r "$PID_FILE" ]; then
+    pid="$(head -n 1 "$PID_FILE" | tr -d '[:space:]')"
+    if check_process "$pid" && check_identity "$pid"; then return 0; fi
+  fi
+  for pid in $(find_orphans); do return 0; done
+  return 3
+}
+
+case "${1:-}" in
+  start)  load_config; start_process ;;
+  stop)   load_config; stop_process ;;
+  status) load_config; status_process ;;
+  *)      echo "usage: $0 {start|stop|status}"; exit 1 ;;
+esac

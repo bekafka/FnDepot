@@ -29,6 +29,7 @@ https://github.com/<owner>/FnDepot
 | [Cloudflare 优选](assets/CloudflareIP/README.md) | `CloudflareIP` | 1.0.0 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 给走 Cloudflare 的域名挑真正可用且落点近的边缘 IP，按页面级首字节耗时排名，结果写进本机 `/etc/hosts` 的受管区块（可一键还原） |
 | [PhotoCraft](assets/PhotoCraft/README.md) | `PhotoCraft` | 0.20.1 | arm / x86 | [storytold/photocraft](https://github.com/storytold/photocraft) | 浏览器里运行的图像编辑器（WebAssembly）：图层、蒙版、调整图层、图层样式、文字、矢量与真实 PSD 读写；NAS 只做静态托管 |
 | [OES3D](assets/OES3D/README.md) | `OES3D` | 1.0.2 | arm | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 网心云 OES 3D 实机模型与指示灯控制面板，arm64 专用 |
+| [Pi Web](assets/PiWeb/README.md) | `PiWeb` | 0.21.0 | arm / x86 | [agegr/pi-web](https://github.com/agegr/pi-web) | Pi Coding Agent 的网页界面：浏览器里对话、跑命令、改文件；引擎复用你已装的 Pi，会话与扩展照旧 |
 
 > 「版本」「架构」两列由发版流水线自动同步；「原作者」列人工维护，指上游项目最初的创造者与权利源头，不随版本变。
 
