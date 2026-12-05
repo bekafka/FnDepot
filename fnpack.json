@@ -532,8 +532,8 @@
       "display_name": "fnOS组件库",
       "desc": "按飞牛音乐观感重做的组件库（外壳/基础/表单/数据/反馈/导航/图标），装完是桌面里的可交互预览站；纯静态只读，用飞牛自带 Python 3 起服务",
       "platform": [
-        "x86",
-        "arm"
+        "arm",
+        "x86"
       ],
       "categories": [
         "编程开发"
@@ -548,7 +548,24 @@
       "maintainer_url": "https://github.com/bekafka/FnDepot",
       "source_author": "bekafka",
       "source_author_url": "https://github.com/bekafka/FnDepot",
-      "releases": {},
+      "releases": {
+        "1.0.3": {
+          "changelog": "上架：组件库改为标准生命周期（/proc 身份校验、孤儿清扫、socket /healthz 就绪、日志轮转），新增卸载向导（keep/purge）与设置页端口配置",
+          "updated_at": "2026-12-05T17:43:56Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.3/fncomponent-1.0.3-x86.fpk",
+              "sha256": "156c2adb92f978ac4ad6e859f536522c699cf7b3c6827e7ac0a2ee470acf3b28",
+              "size": 130102
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.3/fncomponent-1.0.3-arm.fpk",
+              "sha256": "2055bb2375512b0d1c8574f3c401cf6bd17e7af17e12b2ef08446fe9dcbb1ef3",
+              "size": 130088
+            }
+          }
+        }
+      },
       "service_port": "28996",
       "readme_url": "assets/fncomponent/README.md"
     }
