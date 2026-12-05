@@ -46,11 +46,25 @@ build-local.sh            本地出包：build.sh → 组装工作区 → 注入
 tests/accept.sh           装机后自证：状态 / 端点 / 页面与静态资源 / 生命周期 / 运维项
 ```
 
+## 响应式断点
+
+手机上是 fnOS 的 iframe 在缩放，媒体查询跟的是 iframe 宽度，所以断点按「侧栏怎么让位」切：
+
+| 宽度 | 侧栏 | 其余 |
+|---|---|---|
+| > 1024 | 228 固定 | 桌面排版 |
+| ≤ 1024 | 200 | 间距收紧，三列降两列 |
+| ≤ 900 | 64 图标栏（收起按钮失效，直接隐藏） | 四宫格降两列 |
+| ≤ 600 | 抽屉：顶栏菜单钮开合 + 遮罩，Esc / 点遮罩 / 切页都收起 | 网格单列，顶栏 36，弹窗与抽屉贴边，输入框 16px 防 iOS 聚焦缩放，底部留 `env(safe-area-inset-bottom)` |
+| ≤ 420 | 同上 | 四宫格再降单列 |
+
+像素效果只能人眼看；结构层面由 `smoke_test.mjs` 兜住（菜单钮、遮罩、Esc 收起、断点存在性）。
+
 ## 本地出包
 
 ```sh
-ARCH=arm64 VERSION=1.0.3 CHANGELOG="..." bash build-local.sh   # → dist/fncomponent-1.0.3-arm.fpk
-ARCH=amd64 VERSION=1.0.3 bash build-local.sh                   # → dist/fncomponent-1.0.3-x86.fpk
+ARCH=arm64 VERSION=1.0.4 CHANGELOG="..." bash build-local.sh   # → dist/fncomponent-1.0.4-arm.fpk
+ARCH=amd64 VERSION=1.0.4 bash build-local.sh                   # → dist/fncomponent-1.0.4-x86.fpk
 ```
 
 本地包只用于装机自测，**不写索引**：索引里的 sha256 一律来自 CI 重建的资产。

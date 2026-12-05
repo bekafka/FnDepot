@@ -69,7 +69,7 @@ function boot() {
   const nav = createSidebar({
     brand: 'fnOS组件库',
     items: ITEMS,
-    onSelect: (key) => { if (location.hash !== '#' + key) location.hash = key; },
+    onSelect: (key) => { setNav(false); if (location.hash !== '#' + key) location.hash = key; },
   });
   sidebarHost.replaceWith(nav.node);
 
@@ -97,6 +97,28 @@ function boot() {
   });
   paintThemeBtn();
   topbar.node.append(themeBtn);
+
+  /* 手机端：侧栏变抽屉，顶栏最左那颗钮开合；遮罩点一下关。
+     图标是内联的——icons.js 由 tools/fetch_icons.py 生成，加一条进去会被下次生成冲掉。 */
+  const navScrim = el('div', { class: 'nav-scrim', onclick: () => setNav(false) });
+  document.body.append(navScrim);
+
+  const menuBtn = el('button', {
+    class: 'round-btn topbar-menu',
+    type: 'button',
+    'aria-label': '打开导航',
+    'aria-expanded': 'false',
+    html: '<span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path d="M3 6h18M3 12h18M3 18h18"/></svg></span>',
+    onclick: () => setNav(!document.body.classList.contains('is-nav-open')),
+  });
+  topbar.node.prepend(menuBtn);
+
+  function setNav(open) {
+    document.body.classList.toggle('is-nav-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
+  }
 
   /* 头像钮 + 用户菜单：官方顶栏那颗「K」，点开是头像 + 名字 + 角色徽标 + 退出登录 */
   const userPop = MenuCard({
@@ -129,7 +151,7 @@ function boot() {
     userBtn.setAttribute('aria-expanded', 'false');
   }
   document.addEventListener('click', (e) => { if (!userPop.contains(e.target)) closeUserPop(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeUserPop(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeUserPop(); setNav(false); } });
 
   /* 悬浮任务条：只有 layout 页用，其他页隐藏 */
   const dock = createDock({
@@ -227,6 +249,7 @@ function boot() {
 
   function render(key) {
     current = key;
+    setNav(false);
     clear(main);
     const node = views[key]();
     node.classList.add('view');
