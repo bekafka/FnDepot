@@ -22,13 +22,15 @@ var="${PREFIX}_PORT";     [ -n "${!var:-}" ] && PORT="${!var}"
 var="${PREFIX}_GATEWAY_PREFIX"; [ -n "${!var:-}" ] && GATEWAY_PREFIX="${!var}"
 BASE="http://127.0.0.1:$PORT"
 
-# target 目录：装到应用中心是 /vol1/@appcenter/<app>/target，本地调试可能在 /var/apps
-APPDEST="${TRIM_APPDEST:-}"
-if [ -z "$APPDEST" ]; then
-  for cand in "/vol1/@appcenter/$APPNAME" "/vol1/@appcenter/$APPNAME/target" "/var/apps/$APPNAME/target"; do
-    [ -d "$cand" ] && { APPDEST="$cand"; break; }
-  done
-fi
+# target 目录：装到应用中心时 /var/apps/<app>/target 是指向 /vol1/@appcenter/<app> 的软链；
+# 命令与向导在 /var/apps/<app>/cmd、/var/apps/<app>/wizard，不在 target 里。
+# 注意别用继承来的 TRIM_APPDEST：在飞牛应用里跑这个脚本时它指向调用方应用自己的目录。
+APPDEST=""
+for cand in "/var/apps/$APPNAME/target" "/vol1/@appcenter/$APPNAME" "/vol1/@appcenter/$APPNAME/target"; do
+  if [ -f "$cand/server/serve.py" ]; then APPDEST="$(readlink -f "$cand")"; break; fi
+done
+CMD_DIR="/var/apps/$APPNAME"
+[ -f "$CMD_DIR/cmd/main" ] || CMD_DIR="$APPDEST"
 SOCK="${APPDEST:-/nonexistent}/app.sock"
 
 ok()  { PASS=$((PASS + 1)); printf '  [PASS] %s\n' "$1"; }
@@ -108,7 +110,7 @@ stage_lifecycle() {
   ss -ltn 2>/dev/null | grep -qE "[:.]${PORT}[[:space:]]" && bad "端口 $PORT 未释放" || ok "端口 $PORT 已释放"
   [ -S "$SOCK" ] && bad "socket 未清理：$SOCK" || ok "socket 已清理"
   left="$(for p in $(ls /proc | grep -E '^[0-9]+$'); do
-            c="$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)"
+            c="$( { tr '\0' ' ' < "/proc/$p/cmdline"; } 2>/dev/null )"
             case "$c" in *"${APPDEST}/server/serve.py"*) echo "$p"; break ;; esac
           done)"
   [ -z "$left" ] && ok "无残留进程" || bad "仍有残留进程 pid=$left"
@@ -118,7 +120,7 @@ stage_lifecycle() {
   # 再 start 一次必须幂等（不能起第二个进程）
   appcenter-cli start "$APPNAME" >/dev/null 2>&1; sleep 2
   n="$(for p in $(ls /proc | grep -E '^[0-9]+$'); do
-         c="$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)"
+         c="$( { tr '\0' ' ' < "/proc/$p/cmdline"; } 2>/dev/null )"
          case "$c" in *"${APPDEST}/server/serve.py"*) echo x ;; esac
        done | wc -l)"
   [ "$n" = "1" ] && ok "重复 start 幂等（进程数 1）" || bad "重复 start 后进程数 $n"
@@ -130,9 +132,9 @@ stage_ops() {
   grep -q "^${PREFIX}_PORT=" "$PKGVAR/config.env" 2>/dev/null \
     && ok "config.env 带 ${PREFIX}_PORT" || bad "config.env 缺少 ${PREFIX}_PORT"
   [ -f "$LOG_FILE" ] && ok "info.log 存在" || bad "缺少 $LOG_FILE"
-  grep -q "info.log.1" "$APPDEST/cmd/main" 2>/dev/null \
+  grep -q "info.log.1" "$CMD_DIR/cmd/main" 2>/dev/null \
     && ok "日志轮转已实现" || bad "cmd/main 里没有 info.log.1 轮转"
-  wiz="$APPDEST/wizard/uninstall"
+  wiz="$CMD_DIR/wizard/uninstall"
   [ -f "$wiz" ] && grep -q wizard_uninstall_mode "$wiz" && ok "卸载向导存在" || bad "缺少卸载向导"
   [ -f "$APPDEST/share/PROVENANCE.json" ] && ok "PROVENANCE.json 在包里" || echo "  [SKIP] 没有 PROVENANCE.json（本地调试包？）"
   grep -q '"ok": true' <<<"$(curl -s -m 3 "$BASE/healthz")" && ok "/healthz 返回 JSON" || bad "/healthz 不是 JSON"
