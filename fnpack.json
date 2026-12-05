@@ -564,6 +564,22 @@
               "size": 130088
             }
           }
+        },
+        "1.0.4": {
+          "changelog": "移动端自适应：手机上侧栏变抽屉（顶栏菜单钮 + 遮罩，Esc/切页收起），网格单列，顶栏与弹窗贴边，底部安全区，输入框 16px 防 iOS 缩放",
+          "updated_at": "2026-12-05T18:26:41Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.4/fncomponent-1.0.4-x86.fpk",
+              "sha256": "3b4d0b85d536199c5e8938723787ce81da81e48de12cbbb333a71504488dd7dc",
+              "size": 132731
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.4/fncomponent-1.0.4-arm.fpk",
+              "sha256": "fc08746598f0828e4bbefa8369b22594fd7196de41c009f15a6166fae8ec8400",
+              "size": 132717
+            }
+          }
         }
       },
       "service_port": "28996",
