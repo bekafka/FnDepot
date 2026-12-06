@@ -429,15 +429,28 @@ check(`图标页 ${iconsTotal} 个图标`, count(content, 'icon-cell') === icons
 /* ---- 宿主能力 ---- */
 go('host');
 check('宿主能力页有连接状态条', count(content, 'host-status') === 1 && count(content, 'host-bar') === 1);
-check('未连上宿主时 3 个宿主 API 按钮都是禁用态',
-  content.findAll((n) => n.getAttribute('disabled') !== null && n.tagName === 'button').length === 3,
+check('未连上宿主时 5 个宿主 API 按钮都是禁用态',
+  content.findAll((n) => n.getAttribute('disabled') !== null && n.tagName === 'button').length === 5,
   `实际 ${content.findAll((n) => n.getAttribute('disabled') !== null && n.tagName === 'button').length}`);
+const hostSrc = readFileSync(new URL('../payload/www/host.js', import.meta.url), 'utf8');
+check('宿主 API 覆盖五项（选文件/文件管理器/文件详情/退出确认弹窗/关窗）',
+  ['pickFile', 'openFileManager', 'showFileDetails', 'close()'].every((k) => hostSrc.includes(k))
+  && /modal\.show\(\{[\s\S]{0,400}label: '退出'/.test(hostSrc));
+check('「文件详情」复用选中的文件，未选时落到演示目录',
+  /showFileDetails\(\[lastPicked \|\| DEMO_DIR\]\)/.test(hostSrc) && hostSrc.includes('lastPicked = path'));
 check('宿主结果面板存在（等宽、可滚动）', count(content, 'host-log') === 1 && /\.host-log \{[^}]*white-space: pre-wrap/.test(CSS));
 check('宿主 SDK 随包带上（vendor/trim-app.js）',
   existsSync(new URL('../payload/www/vendor/trim-app.js', import.meta.url))
   && statSync(new URL('../payload/www/vendor/trim-app.js', import.meta.url)).size > 50000);
-check('SDK 是懒加载（host.js 里 import 在函数内，不在文件顶层）',
-  /function connectHost[\s\S]{0,200}import\(SDK_PATH\)/.test(readFileSync(new URL('../payload/www/host.js', import.meta.url), 'utf8')));
+check('SDK 是懒加载（host-bridge.js 里 import 在函数内，不在文件顶层）',
+  /function connectHost[\s\S]{0,200}import\(SDK_PATH\)/.test(readFileSync(new URL('../payload/www/host-bridge.js', import.meta.url), 'utf8')));
+const bridgeSrc = readFileSync(new URL('../payload/www/host-bridge.js', import.meta.url), 'utf8');
+const appSrc = readFileSync(new URL('../payload/www/app.js', import.meta.url), 'utf8');
+check('宿主桥只连一份（host.js 和 app.js 都从 host-bridge.js 取）',
+  bridgeSrc.includes('export function connectHost') && hostSrc.includes("from './host-bridge.js'")
+  && appSrc.includes("from './host-bridge.js'"));
+check('「设置文件夹访问权限」弹窗的「授权文件夹」真调宿主（openFileManager）',
+  /const grantBtn = Button\(\{[\s\S]{0,600}connectHost\(\)[\s\S]{0,400}openFileManager\(DEMO_DIR\)/.test(appSrc));
 
 /* ---- 交互 ---- */
 let allOk = true;

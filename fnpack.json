@@ -544,17 +544,17 @@
       "service_port": "30141",
       "readme_url": "assets/PiWeb/README.md"
     },
-    "fncomponent": {
+    "FnComponent": {
       "display_name": "fnOS组件库",
-      "desc": "按飞牛音乐观感重做的组件库（外壳/基础/表单/数据/反馈/导航/图标），装完是桌面里的可交互预览站；纯静态只读，用飞牛自带 Python 3 起服务",
+      "desc": "按飞牛音乐观感重做的组件库（外壳/基础/表单/数据/反馈/导航/图标），装完是桌面里的可交互预览站，附带宿主能力演示（选文件/文件管理器/关窗）；纯静态只读，用飞牛自带 Python 3 起服务",
       "platform": [
-        "arm",
-        "x86"
+        "x86",
+        "arm"
       ],
       "categories": [
         "编程开发"
       ],
-      "icon_url": "assets/fncomponent/ICON.PNG",
+      "icon_url": "assets/FnComponent/ICON.PNG",
       "run_as": "package",
       "install_type": "",
       "is_docker": false,
@@ -564,58 +564,9 @@
       "maintainer_url": "https://github.com/bekafka/FnDepot",
       "source_author": "bekafka",
       "source_author_url": "https://github.com/bekafka/FnDepot",
-      "releases": {
-        "1.0.3": {
-          "changelog": "上架：组件库改为标准生命周期（/proc 身份校验、孤儿清扫、socket /healthz 就绪、日志轮转），新增卸载向导（keep/purge）与设置页端口配置",
-          "updated_at": "2026-12-05T17:43:56Z",
-          "packages": {
-            "x86": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.3/fncomponent-1.0.3-x86.fpk",
-              "sha256": "156c2adb92f978ac4ad6e859f536522c699cf7b3c6827e7ac0a2ee470acf3b28",
-              "size": 130102
-            },
-            "arm": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.3/fncomponent-1.0.3-arm.fpk",
-              "sha256": "2055bb2375512b0d1c8574f3c401cf6bd17e7af17e12b2ef08446fe9dcbb1ef3",
-              "size": 130088
-            }
-          }
-        },
-        "1.0.4": {
-          "changelog": "移动端自适应：手机上侧栏变抽屉（顶栏菜单钮 + 遮罩，Esc/切页收起），网格单列，顶栏与弹窗贴边，底部安全区，输入框 16px 防 iOS 缩放",
-          "updated_at": "2026-12-05T18:26:41Z",
-          "packages": {
-            "x86": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.4/fncomponent-1.0.4-x86.fpk",
-              "sha256": "3b4d0b85d536199c5e8938723787ce81da81e48de12cbbb333a71504488dd7dc",
-              "size": 132731
-            },
-            "arm": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.4/fncomponent-1.0.4-arm.fpk",
-              "sha256": "fc08746598f0828e4bbefa8369b22594fd7196de41c009f15a6166fae8ec8400",
-              "size": 132717
-            }
-          }
-        },
-        "1.0.5": {
-          "changelog": "新增「宿主能力」演示页：宿主文件选择器、打开文件管理器、请求关窗（只在飞牛桌面里可用，直连端口是 standalone，按钮保持禁用）",
-          "updated_at": "2026-12-06T01:29:10Z",
-          "packages": {
-            "x86": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.5/fncomponent-1.0.5-x86.fpk",
-              "sha256": "289549c12980ecf288623956f229445a816863ac4e924dda504bd96e1491daa9",
-              "size": 151136
-            },
-            "arm": {
-              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.5/fncomponent-1.0.5-arm.fpk",
-              "sha256": "c9f9791d58e990779142e8280236f71a296b2be74319c7610bbc16b4f3441c4b",
-              "size": 151137
-            }
-          }
-        }
-      },
+      "releases": {},
       "service_port": "28996",
-      "readme_url": "assets/fncomponent/README.md"
+      "readme_url": "assets/FnComponent/README.md"
     }
   }
 }

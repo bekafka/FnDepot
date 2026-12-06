@@ -7,6 +7,6 @@
 - 组件样式、间距、圆角、动效都按飞牛音乐的观感对齐，二次开发时可直接对照真实观感；
 - 图标取自 [Iconoir](https://github.com/iconoir-icons/iconoir)（MIT），其余代码为本项目原创。
 
-应用键：`fncomponent`。源码与打包脚本在 [FnDepot](https://github.com/bekafka/FnDepot/tree/main/apps/fncomponent)。
+应用键：`FnComponent`。源码与打包脚本在 [FnDepot](https://github.com/bekafka/FnDepot/tree/main/apps/FnComponent)。
 
 源作者：bekafka / FnDepot（本项目最初的创造者与权利源头）。

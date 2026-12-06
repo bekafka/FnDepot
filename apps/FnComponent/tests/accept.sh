@@ -1,14 +1,14 @@
 #!/bin/bash
-# fncomponent 验收阶梯 —— 安装到真机后跑：bash tests/accept.sh all
+# FnComponent 验收阶梯 —— 安装到真机后跑：bash tests/accept.sh all
 # 规范见 FnFactory/specs/acceptance.md
 # 本应用无鉴权（只读静态页），阶段 3 按规范跳过。
 set -u
 
-APPNAME="fncomponent"
+APPNAME="FnComponent"
 PREFIX="FNCOMPONENT"
-PKGVAR="/vol1/@appdata/fncomponent"
+PKGVAR="/vol1/@appdata/FnComponent"
 PORT="28996"
-GATEWAY_PREFIX="/app/fncomponent"
+GATEWAY_PREFIX="/app/FnComponent"
 LOG_FILE="$PKGVAR/info.log"
 STAGE="${1:-all}"
 PASS=0; FAIL=0

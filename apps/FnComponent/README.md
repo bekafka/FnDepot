@@ -1,7 +1,7 @@
-# fncomponent · 飞牛 fnOS 应用包
+# FnComponent · 飞牛 fnOS 应用包
 
 把 FnComponent（按飞牛音乐观感重做的组件库：外壳 / 基础 / 表单 / 数据 / 反馈 / 导航 / 图标）做成飞牛 fnOS 可安装的
-`fncomponent.fpk`：装完在桌面出现「fnOS组件库」，点开就是一个可交互的组件预览站。
+`FnComponent.fpk`：装完在桌面出现「fnOS组件库」，点开就是一个可交互的组件预览站。
 
 纯静态页面 + 飞牛自带的 Python 3，**无编译、无 npm、无第三方依赖**，arm64 与 x86 共用同一份载荷。
 
@@ -17,11 +17,11 @@
 
 ## 为什么是微应用（micro_app）
 
-桌面图标点开是 `type=iframe` 的入口，飞牛网关把 `/app/fncomponent/...` 原样转发到 target 目录下的 Unix socket
+桌面图标点开是 `type=iframe` 的入口，飞牛网关把 `/app/FnComponent/...` 原样转发到 target 目录下的 Unix socket
 `app.sock`，所以：
 
 - `manifest` 必须 `micro_app = true`；
-- `app/ui/config` 里 `gatewaySocket = app.sock`、`gatewayPrefix = /app/fncomponent`；
+- `app/ui/config` 里 `gatewaySocket = app.sock`、`gatewayPrefix = /app/FnComponent`；
 - `server/serve.py` 必须按 `FNCOMPONENT_GATEWAY_PREFIX` 把前缀剥掉再映射到 `www/`。
 
 TCP 端口（默认 28996）只是 SSH / 直连调试入口，被占用时服务降级为 socket-only，桌面访问不受影响。
@@ -30,7 +30,7 @@ TCP 端口（默认 28996）只是 SSH / 直连调试入口，被占用时服务
 
 侧栏最后一项「宿主能力」调飞牛桌面给 iframe 内的三项能力：`pickFile`（选文件）、`openFileManager`（打开文件管理器）、`close`（请求关窗）。
 
-- 只在**桌面里打开**时可用：宿主只接受网关 `/app/fncomponent/` 这个同源入口，manifest 的 `micro_app = true` 已就位。裸端口、普通浏览器里 SDK 自判 `isStandaloneWeb`，按钮保持禁用。
+- 只在**桌面里打开**时可用：宿主只接受网关 `/app/FnComponent/` 这个同源入口，manifest 的 `micro_app = true` 已就位。裸端口、普通浏览器里 SDK 自判 `isStandaloneWeb`，按钮保持禁用。
 - 结果直接回填页面上的结果面板；不落盘、不改文件（`openFileManager` 只是跳转）。
 - SDK 是第三方代码（`@trimjs/web-app@0.7.0`，压缩单文件 52 KB），放在 `payload/www/vendor/`，来源与版本记在 `vendor/README.md`；`host.js` 里**懒加载**——只有点「连接宿主」才 `import`，直连端口时不会白等 1500 ms 握手超时。
 - 交互只能人眼验：本机无浏览器，自动测能证到「视图渲染 + 3 个按钮默认禁用 + SDK 随包」这一层（`tests/smoke.mjs`）。
@@ -75,8 +75,8 @@ tests/smoke.mjs           不装机的回归：最小 DOM 替身 import 真 app.
 ## 本地出包
 
 ```sh
-ARCH=arm64 VERSION=1.0.4 CHANGELOG="..." bash build-local.sh   # → dist/fncomponent-1.0.4-arm.fpk
-ARCH=amd64 VERSION=1.0.4 bash build-local.sh                   # → dist/fncomponent-1.0.4-x86.fpk
+ARCH=arm64 VERSION=1.0.4 CHANGELOG="..." bash build-local.sh   # → dist/FnComponent-1.0.4-arm.fpk
+ARCH=amd64 VERSION=1.0.4 bash build-local.sh                   # → dist/FnComponent-1.0.4-x86.fpk
 ```
 
 本地包只用于装机自测，**不写索引**：索引里的 sha256 一律来自 CI 重建的资产。

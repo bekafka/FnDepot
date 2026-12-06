@@ -8,6 +8,7 @@ import { MenuCard } from './ui/nav.js';
 import { Input, FormRow, Segmented, Select, Switch, Slider, ColorDots } from './ui/form.js';
 import { Button } from './ui/atoms.js';
 import { createViews } from './views.js';
+import { connectHost, DEMO_DIR } from './host-bridge.js';
 
 /* 平铺的导航项：不分组的同权 Tab，间距一致，折叠时不会有分组标题参与布局 */
 const ITEMS = [
@@ -299,8 +300,29 @@ function boot() {
     });
   }
 
-  /* 提示型弹窗：圆角图标 + 角标 + 说明 + 两个胶囊按钮（官方「授权文件夹」那种） */
+  /* 提示型弹窗：圆角图标 + 角标 + 说明 + 两个胶囊按钮（官方「授权文件夹」那种）。
+   * 「授权文件夹」不是假按钮：它会连宿主、弹出系统文件管理器落到演示目录。 */
   function openPrompt() {
+    const grantBtn = Button({
+      label: '授权文件夹',
+      variant: 'primary',
+      pill: true,
+      onClick: async () => {
+        modal.hide();
+        try {
+          const inst = await connectHost();
+          if (inst.isStandaloneWeb) {
+            toast('不在飞牛桌面里，弹不出系统文件管理器', 'warn');
+            return;
+          }
+          await inst.openFileManager(DEMO_DIR);
+          toast('已打开系统文件管理器：' + DEMO_DIR, 'ok');
+        } catch (err) {
+          toast('调宿主失败：' + (err && err.message ? err.message : String(err)), 'danger');
+        }
+      },
+    });
+
     modal.show({
       title: '设置文件夹访问权限',
       desc: '请先设置允许组件库访问的文件夹，之后再导入素材。',
@@ -309,12 +331,7 @@ function boot() {
       width: 420,
       footer: [
         Button({ label: '取消', onClick: () => modal.hide() }),
-        Button({
-          label: '授权文件夹',
-          variant: 'primary',
-          pill: true,
-          onClick: () => { modal.hide(); toast('已授权常用文件夹', 'ok'); },
-        }),
+        grantBtn,
       ],
     });
   }

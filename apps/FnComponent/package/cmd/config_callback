@@ -1,7 +1,7 @@
 #!/bin/bash
 # 应用设置页提交后：重新落配置；只有在跑着的时候才重启（用户主动停掉的不许偷偷拉起）。
 set -u
-APPNAME="fncomponent"
+APPNAME="FnComponent"
 PKGVAR="${TRIM_PKGVAR:?}"
 CONF="$PKGVAR/config.env"
 LOG="$PKGVAR/info.log"

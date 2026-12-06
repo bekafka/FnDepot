@@ -47,7 +47,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self._strip(self.path.split("?", 1)[0]).rstrip("/") == "/healthz":
             body = json.dumps({
                 "ok": True,
-                "app": "fncomponent",
+                "app": "FnComponent",
                 "port": PORT,
                 "prefix": PREFIX,
                 "root": ROOT,

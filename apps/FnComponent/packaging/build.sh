@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fncomponent payload producer：把仓里检入的静态组件库 + 只读 Python 服务拷进 fnOS 应用载荷。
+# FnComponent payload producer：把仓里检入的静态组件库 + 只读 Python 服务拷进 fnOS 应用载荷。
 # 桌面入口（app/ui/config 与图标）是检入的模板文件，随 package/app 一起进包；
 # 这里只产 server/ 与 www/ 两块载荷。
 set -euo pipefail
@@ -10,7 +10,7 @@ PAYLOAD_DIR="${PAYLOAD_DIR:?PAYLOAD_DIR is required}"
 PLATFORM="${PLATFORM:-arm}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="$ROOT/payload"
-APP_KEY="fncomponent"
+APP_KEY="FnComponent"
 
 case "$ARCH" in
   arm64) [ "$PLATFORM" = "arm" ] || { echo "arch arm64 对应 platform arm（got $PLATFORM）" >&2; exit 2; } ;;
@@ -46,5 +46,5 @@ cat > "$PAYLOAD_DIR/share/PROVENANCE.json" <<JSON
   }
 }
 JSON
-printf 'fncomponent payload ready: %s (%s/%s, index sha256 %s)\n' \
+printf 'FnComponent payload ready: %s (%s/%s, index sha256 %s)\n' \
   "$VERSION" "$ARCH" "$PLATFORM" "$INDEX_SHA"

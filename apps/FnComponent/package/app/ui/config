@@ -1,14 +1,13 @@
 {
   ".url": {
-    "fncomponent.Application": {
+    "FnComponent.Application": {
       "title": "fnOS组件库",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
-      "port": "28996",
-      "gatewayPrefix": "/app/fncomponent",
+      "gatewayPrefix": "/app/FnComponent",
       "gatewaySocket": "app.sock",
-      "url": "/app/fncomponent/",
+      "url": "/app/FnComponent/",
       "allUsers": true,
       "control": {
         "accessPerm": "readonly"

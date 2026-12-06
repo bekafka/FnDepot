@@ -2,7 +2,7 @@
 # 升级后：新载荷已就位。保留用户配置（config.env），清掉旧 socket，做一次预检。
 # 不自动启动：应用中心会按原有运行状态自己拉起。
 set -u
-APPNAME="fncomponent"
+APPNAME="FnComponent"
 PKGVAR="${TRIM_PKGVAR:?}"
 APPDEST="${TRIM_APPDEST:?}"
 LOG="$PKGVAR/info.log"

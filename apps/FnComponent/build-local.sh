@@ -6,7 +6,7 @@
 #   ARCH=amd64 VERSION=1.0.3 bash build-local.sh
 #
 # 流程：packaging/build.sh 产载荷 → 组装工作区 → 注入 manifest 占位符
-#       → fnpack build → dist/fncomponent-<version>-<platform>.fpk
+#       → fnpack build → dist/FnComponent-<version>-<platform>.fpk
 #
 # 注意：本地出的包只用于装机自测，不写索引。索引里的 sha256 一律来自 CI 重建的资产。
 # ==============================================================================
@@ -15,7 +15,7 @@ set -euo pipefail
 ARCH="${ARCH:-arm64}"
 VERSION="${VERSION:?VERSION is required（如 1.0.3）}"
 CHANGELOG="${CHANGELOG:-上架飞牛应用源：组件库改为标准生命周期与卸载向导}"
-APP_KEY="fncomponent"
+APP_KEY="FnComponent"
 
 case "$ARCH" in
   arm64) PLATFORM="arm" ;;

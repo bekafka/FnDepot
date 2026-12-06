@@ -1,6 +1,6 @@
 #!/bin/bash
 # ==============================================================================
-# fncomponent · 生命周期入口（start / stop / status / bootstrap）
+# FnComponent · 生命周期入口（start / stop / status / bootstrap）
 #
 # 规范：FnFactory/specs/lifecycle.md，坑位都是飞牛上实测过的：
 #   · pid 身份校验：/proc/<pid>/exe 两侧 readlink -f 后再比，还要对 cwd 与 cmdline，
@@ -13,7 +13,7 @@
 # ==============================================================================
 set -u
 
-APPNAME="fncomponent"
+APPNAME="FnComponent"
 PREFIX="FNCOMPONENT"
 
 APPDEST="${TRIM_APPDEST:-/var/apps/$APPNAME/target}"

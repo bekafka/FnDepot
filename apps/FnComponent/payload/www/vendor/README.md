@@ -11,4 +11,4 @@
 | 形态 | 压缩单文件（Babel 转译 + 压缩，52128 字节），运行时依赖已全部打进这个文件 |
 | 引用位置 | `host.js` 在点「连接宿主」时 `import('./vendor/trim-app.js')` |
 
-只在 `micro_app = true` + 网关 `/app/fncomponent/` 同源入口下才连得上宿主；直连端口是 standalone。
+只在 `micro_app = true` + 网关 `/app/FnComponent/` 同源入口下才连得上宿主；直连端口是 standalone。

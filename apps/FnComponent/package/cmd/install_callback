@@ -2,7 +2,7 @@
 # 安装后：建运行目录、把向导里的端口落成 config.env、做一次启动前预检。
 # 向导值只在 callback 里可见（install_init 看不到），所以配置一律在这里落盘。
 set -u
-APPNAME="fncomponent"
+APPNAME="FnComponent"
 PKGVAR="${TRIM_PKGVAR:?}"
 APPDEST="${TRIM_APPDEST:?}"
 CONF="$PKGVAR/config.env"
