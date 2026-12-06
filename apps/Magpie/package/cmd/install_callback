@@ -31,7 +31,7 @@ GATEWAY_PORT="$(sed -n 's/^MAGPIE_GATEWAY_PORT=//p' "$PKGVAR/config.env" 2>/dev/
 LAN="$(sed -n 's/^MAGPIE_LAN=//p' "$PKGVAR/config.env" 2>/dev/null | tail -n 1)"
 
 emit "安装完成：Web 面板端口 ${WEB_PORT:-3430}，网关端口 ${GATEWAY_PORT:-3425}，局域网共享=$([ "${LAN:-1}" = 1 ] && echo 开启 || echo 关闭)"
-emit "面板密钥：sudo cat $PKGVAR/web-key（桌面入口已自动带上）"
+emit "面板密钥：sudo cat $PKGVAR/web-key（桌面图标打开后停在登录页，输入这把密钥即可，浏览器会记住 cookie）"
 if [ -s "$PKGVAR/gateway-keys.txt" ]; then
   emit "网关密钥：sudo cat $PKGVAR/gateway-keys.txt（远程客户端作为 Bearer token 使用）"
 else

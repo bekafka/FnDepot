@@ -1,6 +1,6 @@
 [
   {
-    "stepTitle": "端口设置",
+    "stepTitle": "Magpie 设置",
     "items": [
       {
         "type": "text",
@@ -43,6 +43,23 @@
             "message": "端口范围 1-65535"
           }
         ]
+      },
+      {
+        "type": "password",
+        "field": "wizard_web_key",
+        "label": "面板访问密钥",
+        "rules": [
+          {
+            "required": true,
+            "message": "请填写面板访问密钥"
+          },
+          {
+            "pattern": "^[A-Za-z0-9._~-]{16,64}$",
+            "message": "16-64 位字母、数字或 . _ ~ -"
+          }
+        ],
+        "options": [],
+        "initValue": ""
       }
     ]
   }

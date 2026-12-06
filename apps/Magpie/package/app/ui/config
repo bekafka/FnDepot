@@ -6,7 +6,7 @@
       "type": "url",
       "protocol": "http",
       "port": "${wizard_port}",
-      "url": "/?k=__WEB_KEY__",
+      "url": "/",
       "allUsers": true
     }
   }

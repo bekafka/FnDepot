@@ -297,9 +297,9 @@ level_ops() {
   [ -f "$PKGVAR/info.log" ] && ok "运行日志存在（$PKGVAR/info.log）" || bad "没有运行日志"
   if [ -f "$UI_CONFIG" ]; then
     grep -q "\"port\": \"$WEB_PORT\"" "$UI_CONFIG" && ok "桌面入口端口 = $WEB_PORT" || bad "桌面入口端口不是 $WEB_PORT"
-    grep -q "\"url\": \"/?k=$WEB_KEY\"" "$UI_CONFIG" \
-      && ok "桌面入口 URL 带面板密钥（字面量，飞牛入口不接受占位符）" || bad "桌面入口 URL 没带面板密钥"
-    grep -q "\"type\": \"url\"" "$UI_CONFIG" && ok "桌面入口 type = url（保留查询串）" || bad "桌面入口 type 不是 url"
+    grep -q "\"url\": \"/\"" "$UI_CONFIG" \
+      && ok "桌面入口 URL = /（不带密钥，点图标落官方登录页）" || bad "桌面入口 URL 不是 /"
+    grep -q "\"type\": \"url\"" "$UI_CONFIG" && ok "桌面入口 type = url" || bad "桌面入口 type 不是 url"
   else
     bad "缺少桌面入口 $UI_CONFIG"
   fi

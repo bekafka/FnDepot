@@ -42,8 +42,8 @@ fi
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 # ── 1. 组装工作区（先放模板，再让 build.sh 往 app/ 里产出 payload） ────────────
-# 顺序有意：build.sh 会把面板密钥写进 bin/webkey，并替换 `../ui/config` 里的
-# `__WEB_KEY__`（飞牛入口 URL 只认字面量，见 packaging/build.sh 注释）。
+# 顺序有意：build.sh 往 app/ 里产出 payload；面板密钥不再打包时写死（由向导 wizard_web_key
+# 提供，入口 URL 是 `/`，点图标落官方登录页）。
 log "assembling build workspace"
 rm -rf "$WORKSPACE" "$PAYLOAD_DIR"
 mkdir -p "$WORKSPACE"

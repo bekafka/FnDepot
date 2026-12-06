@@ -13,7 +13,8 @@
 #     它决定网关监听 0.0.0.0 还是 127.0.0.1，同时决定远端是否强制网关密钥。
 #     只把 MAGPIE_ADDR 写成 0.0.0.0 而 lan=false 会得到一个免鉴权的开放代理，
 #     所以这里永远只让 settings.json 决定监听范围。
-#   · 桌面入口（app/ui/config）的 URL 要带上面板密钥（字面量；飞牛入口不替换查询串里的占位符）。
+#   · 桌面入口（app/ui/config）的 URL 不带密钥（`/`）：点图标落到 magpie 官方密钥登录页，
+#     密钥只存在于 ${TRIM_PKGVAR}/web-key（0600）与运行时环境 MAGPIE_WEB_KEY。
 # ==============================================================================
 set -u
 
@@ -165,20 +166,39 @@ done
 
 mkdir -p "$PKGVAR"/{home,config,cache,data,state,tmp} || exit 1
 
-# ── 面板密钥：以包内 app/bin/webkey 为准（构建时写死，见 packaging/build.sh）────
-# 飞牛的桌面入口 URL 只认字面量：把 `${wizard_*}` 放进查询串不会被替换（实测请求变成 `/`），
-# 所以 key 只能在打包时写进 ui/config 与 bin/webkey；这里把它落到数据目录供进程读取。
+# ── 面板密钥（MAGPIE_WEB_KEY）：只认向导值 ─────────────────────────────────
+# install 与 config 的向导都带必填的 wizard_web_key；设置页那次的值由飞牛回填（用户
+# 只想改端口时不必重输）。upgrade 不跑向导，沿用已有的 $WEB_KEY_FILE。
+# 包里不再有任何默认密钥：哪一档都拿不到合法值就显式失败，不静默生成。
 valid_web_key() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._~-]{16,64}$'; }
 
-PACKED_KEY_FILE="$APPDEST/bin/webkey"
-KEY="$(tr -d '[:space:]' < "$PACKED_KEY_FILE" 2>/dev/null || true)"
-valid_web_key "$KEY" || {
-  log "安装失败：包内缺少可用的面板密钥 ${PACKED_KEY_FILE}（包不完整，请重新安装）"
+WIZ_KEY="$(printf '%s' "${wizard_web_key:-}" | tr -d '[:space:]')"
+KEY=""
+KEY_SOURCE=""
+
+if [ -n "$WIZ_KEY" ]; then
+  valid_web_key "$WIZ_KEY" || {
+    log "安装失败：向导里的面板密钥不合法（只允许 16-64 位字母数字 . _ ~ -）"
+    exit 1
+  }
+  KEY="$WIZ_KEY"
+  KEY_SOURCE="向导值"
+elif [ "$MODE" = "upgrade" ] && [ -s "$WEB_KEY_FILE" ]; then
+  CUR_KEY="$(tr -d '[:space:]' < "$WEB_KEY_FILE" 2>/dev/null || true)"
+  valid_web_key "$CUR_KEY" || {
+    log "升级失败：现有 $WEB_KEY_FILE 不合法（只允许 16-64 位字母数字 . _ ~ -）"
+    exit 1
+  }
+  KEY="$CUR_KEY"
+  KEY_SOURCE="现有值（升级沿用）"
+else
+  log "$([ "$MODE" = "upgrade" ] && echo 升级 || echo 安装)失败：没有拿到面板访问密钥（wizard_web_key 为空），请在向导里填写"
   exit 1
-}
+fi
+
 ( umask 077; printf '%s\n' "$KEY" > "$WEB_KEY_FILE" ) || { log "写 $WEB_KEY_FILE 失败"; exit 1; }
 chmod 600 "$WEB_KEY_FILE" 2>/dev/null || true
-log "面板密钥来自包内 ${PACKED_KEY_FILE}（写入 $WEB_KEY_FILE，0600）"
+log "面板密钥来自${KEY_SOURCE}（写入 $WEB_KEY_FILE，0600）"
 WEB_KEY="$KEY"
 
 # ── settings.json：只种一次默认值；lan 每次按上面的解析结果更新 ─────────────────

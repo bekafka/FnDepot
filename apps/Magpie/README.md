@@ -3,7 +3,7 @@
 把上游 [yetone/magpie](https://github.com/yetone/magpie) 做成飞牛 fnOS 可安装的 `Magpie.fpk`：
 原生进程运行（不用 Docker），Web 面板管理 provider / 账号 / 路由，网关默认端口 3425。
 
-- 面板：点桌面图标直接进（入口 URL 里带着打包时固定的访问密钥）；直接开 `http://<NAS>:3430/?k=<密钥>` 也行
+- 面板：点桌面图标 → magpie 官方密钥登录页（入口 URL 是 `/`，不带密钥），输入安装时设的面板访问密钥即可；直接开 `http://<NAS>:3430/` 也是同一页
 - 网关：`http://<NAS>:3425/v1`（OpenAI 兼容）、`http://<NAS>:3425`（Anthropic / Gemini）
 - 上游版本：见 `package/app/PROVENANCE.json`（源码 tag + commit + 二进制 sha256）
 - 构建：纯 Go、`CGO_ENABLED=0 -tags nogui`，不带桌面壳（GTK/Wails），保留 Web 面板与 CLI
@@ -31,7 +31,7 @@ build-local.sh    本地一键出包
 ## 用起来
 
 ```bash
-# 面板登录密钥：安装向导里填的那个（存在这里；桌面图标已经自动带上）
+# 面板登录密钥：安装向导里填的那个（存在这里；点桌面图标会落到登录页，把这条贴进去）
 sudo cat /vol1/@appdata/Magpie/web-key
 
 # 网关密钥（局域网共享时，远程客户端作为 Bearer token）
@@ -61,21 +61,26 @@ export OPENAI_API_KEY=sk-magpie-key-...        # 局域网共享时必须带网�
 | 项 | 默认 | 说明 |
 |---|---|---|
 | Web 面板端口 | 3430 | 安装向导可改；应用设置页留空表示不改 |
+| 面板访问密钥 | 无默认，安装向导必填 | 16-64 位字母数字 `. _ ~ -`；写入 `$PKGVAR/web-key`（0600），`cmd/main` 导出为 `MAGPIE_WEB_KEY` |
 | AI 网关端口 | 3425 | 同上；也可以在面板「设置 → 网关端口」里改 |
 | 局域网共享 | 开启 | 关闭后网关只监听 `127.0.0.1`，只有本机能用 |
 
 面板绑定 `0.0.0.0`，但每个请求都要带面板密钥（`?k=` 或登录后的 cookie），无密钥 401。
 
-面板访问密钥**在打包时生成并固定**：`packaging/webkey`（28 位）→ 写进包内 `app/bin/webkey`
-→ 构建脚本替换 `ui/config` 里的 `__WEB_KEY__`，入口变成 `/?k=<密钥>`，点桌面图标直接进面板。
+面板访问密钥**没有默认值**：安装向导（单页，与两个端口同页）里的 `wizard_web_key` 是必填项，
+值写进 `$PKGVAR/web-key`（0600），`cmd/main` 启动时导出为 `MAGPIE_WEB_KEY`。应用设置页里同一字段也是必填，
+飞牛会把上次提交的值回填成掩码，所以只想改端口时不用重输密钥。
 
-> 为什么必须打包时写死：飞牛登记的入口 URL 只对 `${host}` / `${wizard_port}` 做替换，
-> **查询串里的占位符会被整个吃掉**（实测 `${wizard_web_key}`、官方支持的 `${wizard_path}` 都变成 `/`，
-> 请求里连查询串都没有；而字面量 `?k=…` 正常）。入口类型也必须用 `url`（`iframe` 下实测会被并进路径）。
->
-> 代价：密钥随包公开（Release 资产里能读到），它挡的是误闯/爬虫，不是能上局域网的人。
-> 面板默认只监听局域网，别直接映射到公网；要私密就自己改 `$PKGVAR/web-key` 与入口 URL。
-> 也因此**不要随意轮换 `packaging/webkey`**——已安装用户的入口还带着旧 key，换 key 等于要他们重装。
+桌面入口 URL 是 `/`，**不带任何密钥**：点图标落到 magpie 官方的密钥登录页，输入密钥 → 303 → 浏览器记 cookie。
+密钥因此不进 appcenter 数据库、也不进 Release 资产。
+
+> 「点图标直接进」的老做法（入口写死 `?k=<key>`）已弃用：它必须把密钥打进包、并写进入口链接，
+> 等于随包公开，而且换密钥就得让用户重装。
+
+> 为什么入口不放密钥：飞牛只对 `${host}` / `${wizard_port}` 做替换，**查询串里的占位符会被整个吃掉**
+> （实测 `${wizard_web_key}`、官方支持的 `${wizard_path}` 都变成 `/`，请求里连查询串都没有；
+> 只有字面量 `?k=…` 能用）。要带 key 就只能把密钥写死在包里 —— 这正是弃用的那个做法。
+> 入口类型必须用 `url`（`iframe` 下实测会被并进路径）。
 
 **入口地址的端口是安装时登记的**，之后改面板端口不会自动更新——想换端口请卸载重装。命令行静默安装：
 
@@ -83,8 +88,8 @@ export OPENAI_API_KEY=sk-magpie-key-...        # 局域网共享时必须带网�
 # install.env
 wizard_port=3430
 wizard_gateway_port=3425
-wizard_lan=true
-# 面板密钥现在由打包时的 packaging/webkey 决定，安装环境文件只需端口
+# 必填：面板密钥（至少 16 位，字母数字 . _ ~ -）；飞牛向导里同样必填
+wizard_web_key=<your-panel-key-16-plus>
 appcenter-cli install-fpk Magpie-<version>-arm.fpk --env install.env
 ```
 
@@ -120,7 +125,7 @@ cache/               models.dev 目录、Bun 与插件缓存
 - **卸载向导**：应用中心的卸载按钮要在弹窗里选「保留/完全卸载」，所以 `appcenter-cli uninstall` 会拒绝并提示去 Web UI。
 - **桌面入口是安装时登记的**：`app/ui/config` 在安装那一刻被飞牛写进数据库（`app_service.url`，变量占位符运行时替换），
   所以面板端口改完要重装才能让图标跟着变；应用设置页只同步脚本自己的 `config.env`。
-- **入口 URL 里的查询串只认字面量**：`${wizard_*}` / `${wizard_path}` 都会被丢掉；入口类型用 `url`，`iframe` 下实测会被并进路径。密钥在 `packaging/webkey`（构建时注入），轮换它会让已安装用户的图标失效。
+- **入口 URL 不带密钥**：`app/ui/config` 的 `url` 是 `/`；飞牛只替换 `${host}` / `${wizard_port}`，查询串里的 `${wizard_*}` 会被整个抽掉（实测），所以入口不放密钥，点图标落官方登录页（401 → 输密钥 → 303）。
 - **文件权限**：飞牛安装后的 ApplyPermission 会把 `@appdata` 里的文件统一改成 0700，`cmd/main` 每次启动把
   `config.env` / `web-key` / `gateway-keys.txt` 改回 0600。
 

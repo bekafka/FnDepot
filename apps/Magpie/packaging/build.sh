@@ -346,28 +346,9 @@ if [ "$(uname -m)" = "x86_64" ] && [ "$ARCH" = "amd64" ]; then
   case "$GOT" in *"$TAG"*) ;; *) echo "二进制版本自检失败：$GOT" >&2; exit 7 ;; esac
 fi
 
-# ── 3.5 面板登录密钥：构建时写死 ───────────────────────────────────────────────
-# 飞牛的桌面入口 URL 只认字面量：`${wizard_*}` / `${wizard_path}` 放在查询串里不会被替换
-# （实测请求直接变成 `/`，查询串整个丢掉）。所以 key 必须在打包时就存在，
-# 同时写进 payload 的 bin/webkey 和入口 URL；安装脚本只负责把它落到数据目录。
-KEY_FILE="$ROOT/packaging/webkey"
-[ -r "$KEY_FILE" ] || { echo "缺少 $KEY_FILE（面板登录密钥）" >&2; exit 8; }
-WEB_KEY="$(tr -d '[:space:]' < "$KEY_FILE")"
-case "$WEB_KEY" in
-  *[!A-Za-z0-9._~-]*|'') echo "packaging/webkey 不合法（只允许 16-64 位字母数字 . _ ~ -）：$WEB_KEY" >&2; exit 8 ;;
-esac
-[ ${#WEB_KEY} -ge 16 ] || { echo "packaging/webkey 太短（至少 16 位）" >&2; exit 8; }
-printf '%s\n' "$WEB_KEY" > "$PAYLOAD_DIR/bin/webkey"
-chmod 0600 "$PAYLOAD_DIR/bin/webkey"
-
-UI_CONFIG="$PAYLOAD_DIR/ui/config"
-if [ -f "$UI_CONFIG" ]; then
-  sed "s/__WEB_KEY__/$WEB_KEY/g" "$UI_CONFIG" > "$UI_CONFIG.tmp" && mv "$UI_CONFIG.tmp" "$UI_CONFIG"
-  grep -qF "?k=$WEB_KEY" "$UI_CONFIG" || { echo "入口 URL 注入失败：$UI_CONFIG" >&2; exit 8; }
-  echo "  入口 URL 已写入面板密钥（$UI_CONFIG）"
-else
-  echo "警告：找不到 $UI_CONFIG（没有先组装包模板？），入口里的 __WEB_KEY__ 未被替换" >&2
-fi
+# ── 3.5 面板登录密钥：不再在构建期写死 ─────────────────────────────────
+# 密钥改由安装/设置向导的必填字段 wizard_web_key 提供，写入 ${TRIM_PKGVAR}/web-key；
+# 桌面入口 URL 不再带密钥（app/ui/config 的 url 是 `/`），点图标落到官方登录页。
 
 # ── 4. PROVENANCE ────────────────────────────────────────────────────────────
 SHA="$(sha256sum "$BIN" | awk '{print $1}')"
