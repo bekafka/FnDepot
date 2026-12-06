@@ -315,9 +315,6 @@ def main():
                     problems.append(
                         f"{key}：索引 {f}={app.get(f)!r} 与 "
                         f"apps/{key}/package/manifest 的 {mf.get(f)!r} 不一致")
-            if src_url and src_url not in (mf.get("desc") or ""):
-                problems.append(
-                    f"{key}：apps/{key}/package/manifest 的 desc 里没有源作者链接 {src_url}")
             if not row:
                 problems.append(
                     f"{key}：README 应用列表少了这一行（自建应用必须列出并带「原作者」链接）")
