@@ -28,7 +28,7 @@ https://github.com/bekafka/FnDepot
 | [PhotoCraft](assets/PhotoCraft/README.md) | `PhotoCraft` | 0.20.1 | arm / x86 | [storytold/photocraft](https://github.com/storytold/photocraft) | 浏览器内图像编辑器，支持图层、蒙版、文字、PSD 读写 |
 | [OES3D](assets/OES3D/README.md) | `OES3D` | 1.0.2 | arm | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 网心云 OES 3D 机箱模型与指示灯面板，仅 arm64 |
 | [Pi Web](assets/PiWeb/README.md) | `PiWeb` | 0.21.0 | arm / x86 | [agegr/pi-web](https://github.com/agegr/pi-web) | Pi Coding Agent 的网页界面 |
-| [fnOS组件库](assets/FnComponent/README.md) | `FnComponent` | 1.1.0 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 飞牛界面组件与图标参考，供 AI 写页面时对照、复用 |
+| [fnOS组件库](assets/FnComponent/README.md) | `FnComponent` | 1.1.0 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 给 AI 用的飞牛界面参考：约 50 个组件、60 个图标，观感参照飞牛官方音乐应用前端 UI，能看、能抄、能改变量换主题 |
 
 > 「原作者」指上游项目的创造者与权利源头，链到项目主页；「版本」「架构」由发版流水线同步。打包与发布由本仓库维护。
 
