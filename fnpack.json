@@ -122,6 +122,22 @@
               "size": 43326578
             }
           }
+        },
+        "0.1.5666-3": {
+          "changelog": "面板访问密钥改为安装向导必填（包里不再有默认密钥）；桌面图标改为落到 magpie 官方密钥登录页",
+          "updated_at": "2026-12-06T02:15:31Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5666-3/Magpie-0.1.5666-3-x86.fpk",
+              "sha256": "4c3c7989f9da2ec597f0ca2d45b7aefbf3c8a4b5497ddc2ff6799c7c38491299",
+              "size": 46375361
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5666-3/Magpie-0.1.5666-3-arm.fpk",
+              "sha256": "d8d1558b6c00c1e251b86dee5ed3434e0cb725255691d7efed20d2a00a1d346c",
+              "size": 43326750
+            }
+          }
         }
       },
       "service_port": "3430",
