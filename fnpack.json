@@ -548,8 +548,8 @@
       "display_name": "fnOS组件库",
       "desc": "给 AI 用的飞牛界面参考：外壳 / 基础 / 表单 / 数据 / 反馈 / 导航 / 布局 / 图标八类，约 50 个组件、60 个图标，观感参照飞牛官方音乐应用的前端 UI 设计重做，能点、能抄、能改变量换主题；纯静态，附宿主能力演示",
       "platform": [
-        "x86",
-        "arm"
+        "arm",
+        "x86"
       ],
       "categories": [
         "编程开发"
@@ -564,7 +564,24 @@
       "maintainer_url": "https://github.com/bekafka/FnDepot",
       "source_author": "bekafka",
       "source_author_url": "https://github.com/bekafka/FnDepot",
-      "releases": {},
+      "releases": {
+        "1.1.0": {
+          "changelog": "改名 FnComponent；桌面入口去掉写死的端口，打开地址跟随网关；宿主能力补到五项（选文件 / 文件管理器 / 文件详情 / 退出确认 / 请求关窗）；提示弹窗的授权文件夹改成真调系统文件管理器；介绍改为「给 AI 用的飞牛界面参考」",
+          "updated_at": "2026-12-06T03:14:41Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/FnComponent-v1.1.0/FnComponent-1.1.0-x86.fpk",
+              "sha256": "64e162f5ad217745463f3db9a2b9a8bafb404d37baaa2567972e37a5ebc23cde",
+              "size": 153052
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/FnComponent-v1.1.0/FnComponent-1.1.0-arm.fpk",
+              "sha256": "3c4e0e86c1b8fac09c5ce8b0887d03747ed1b8a62913a6038f35e04dafdd18f3",
+              "size": 153052
+            }
+          }
+        }
+      },
       "service_port": "28996",
       "readme_url": "assets/FnComponent/README.md"
     }
