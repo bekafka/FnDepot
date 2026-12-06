@@ -126,7 +126,7 @@ globalThis.window = {
 };
 globalThis.addEventListener = globalThis.window.addEventListener;
 
-const { readFileSync } = await import('node:fs');
+const { readFileSync, existsSync, statSync } = await import('node:fs');
 const CSS = readFileSync(new URL('../payload/www/fncomponent.css', import.meta.url), 'utf8');
 const SIDEBAR = readFileSync(new URL('../payload/www/ui/shell.js', import.meta.url), 'utf8');
 
@@ -164,7 +164,7 @@ const content = contentEl;
 check('装配出侧栏', Boolean(sidebar && cls(sidebar, 'sidebar')));
 check('装配出顶栏', Boolean(topbar && cls(topbar, 'topbar')));
 check('悬浮条挂到 main 底部', Boolean(dock));
-check('侧栏 8 个导航项', count(sidebar, 'nav-item') === 8, `实际 ${count(sidebar, 'nav-item')}`);
+check('侧栏 9 个导航项', count(sidebar, 'nav-item') === 9, `实际 ${count(sidebar, 'nav-item')}`);
 check('导航平铺无分组', count(sidebar, 'nav-group') === 0 && count(sidebar, 'nav-group-title') === 0);
 check('侧栏有折叠按钮', count(sidebar, 'collapse-btn') === 1);
 check('侧栏没有新建按钮', count(sidebar, 'nav-add') === 0, `实际 ${count(sidebar, 'nav-add')}`);
@@ -426,13 +426,26 @@ go('icons');
 const iconsTotal = Object.keys(ICONS).length;
 check(`图标页 ${iconsTotal} 个图标`, count(content, 'icon-cell') === iconsTotal, `实际 ${count(content, 'icon-cell')}`);
 
+/* ---- 宿主能力 ---- */
+go('host');
+check('宿主能力页有连接状态条', count(content, 'host-status') === 1 && count(content, 'host-bar') === 1);
+check('未连上宿主时 3 个宿主 API 按钮都是禁用态',
+  content.findAll((n) => n.getAttribute('disabled') !== null && n.tagName === 'button').length === 3,
+  `实际 ${content.findAll((n) => n.getAttribute('disabled') !== null && n.tagName === 'button').length}`);
+check('宿主结果面板存在（等宽、可滚动）', count(content, 'host-log') === 1 && /\.host-log \{[^}]*white-space: pre-wrap/.test(CSS));
+check('宿主 SDK 随包带上（vendor/trim-app.js）',
+  existsSync(new URL('../payload/www/vendor/trim-app.js', import.meta.url))
+  && statSync(new URL('../payload/www/vendor/trim-app.js', import.meta.url)).size > 50000);
+check('SDK 是懒加载（host.js 里 import 在函数内，不在文件顶层）',
+  /function connectHost[\s\S]{0,200}import\(SDK_PATH\)/.test(readFileSync(new URL('../payload/www/host.js', import.meta.url), 'utf8')));
+
 /* ---- 交互 ---- */
 let allOk = true;
 for (const item of byClass(sidebar, 'nav-item')) {
   item.click();
   if (count(content, 'section') < 1) { allOk = false; console.log(`  ✗ ${item.text()} 渲染为空`); }
 }
-check('8 个导航项全部渲染非空', allOk);
+check('9 个导航项全部渲染非空', allOk);
 
 check('切页后 .view 带进场动画类', count(content, 'view') === 1);
 

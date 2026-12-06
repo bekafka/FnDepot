@@ -2464,3 +2464,52 @@ body.is-nav-open .nav-scrim {
   .tile-row { grid-template-columns: minmax(0, 1fr); }
   .demo-label { font-size: 10.5px; }
 }
+
+/* ---------- 宿主能力（host.js） ----------
+   这一屏是平台相关，不是组件演示：状态条 + 三个宿主 API 按钮 + 结果面板。
+   结果面板固定等宽、可滚动，避免一次 pickFile 的返回把页面顶下去。 */
+.host-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.host-status {
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.7;
+  transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+}
+
+.host-status.is-ok {
+  border-color: rgba(var(--accent-rgb), 0.42);
+  color: var(--accent-soft);
+}
+
+.host-status.is-bad {
+  border-color: rgba(229, 72, 77, 0.38);
+  color: var(--danger-fg);
+}
+
+.host-status.is-busy {
+  border-color: rgba(215, 155, 70, 0.34);
+  color: var(--warn-fg);
+}
+
+.host-log {
+  max-height: 220px;
+  margin: 0;
+  padding: var(--sp-2);
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--fill-1);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

@@ -19,6 +19,7 @@ const ITEMS = [
   { key: 'nav', label: '导航', icon: 'globe' },
   { key: 'layout', label: '布局', icon: 'layout' },
   { key: 'icons', label: '图标', icon: 'image' },
+  { key: 'host', label: '宿主能力', icon: 'link' },
 ];
 
 const ALL_ITEMS = ITEMS;

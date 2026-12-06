@@ -17,6 +17,7 @@ import {
 import { Alert, Tooltip } from './ui/feedback.js';
 import { Tabs, Breadcrumb, Steps, Dropdown, SubNav, MenuCard, SortTrigger, ViewSwitch, ActionsBar } from './ui/nav.js';
 import { Section, Demo, DemoColumn, Panel, Grid, Stack, Row, Split } from './ui/demo.js';
+import { HostView } from './host.js';
 import { createDock } from './ui/shell.js';
 
 /* 四张封面：同明度、同饱和方向的四个色相，放一起不打架 */
@@ -596,5 +597,5 @@ export function createViews(ctx) {
     });
   };
 
-  return { overview, basic, form, data, feedback, nav, layout, icons };
+  return { overview, basic, form, data, feedback, nav, layout, icons, host: () => HostView({ toast }) };
 }

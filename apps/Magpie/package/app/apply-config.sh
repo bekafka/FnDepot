@@ -165,20 +165,50 @@ done
 
 mkdir -p "$PKGVAR"/{home,config,cache,data,state,tmp} || exit 1
 
-# ── 面板密钥：以包内 app/bin/webkey 为准（构建时写死，见 packaging/build.sh）────
-# 飞牛的桌面入口 URL 只认字面量：把 `${wizard_*}` 放进查询串不会被替换（实测请求变成 `/`），
-# 所以 key 只能在打包时写进 ui/config 与 bin/webkey；这里把它落到数据目录供进程读取。
+# ── 面板密钥（MAGPIE_WEB_KEY）：向导值优先，其次现有值，最后包内默认 ──────────
+# 优先顺序：
+#   1) 向导 wizard_web_key 显式填写（install 与 config 都认）→ 用它；
+#   2) config/upgrade 且已有 $WEB_KEY_FILE → 保持现有值（留空=不改）；
+#   3) 兜底：包内 app/bin/webkey（构建时写死，见 packaging/build.sh）。
+# 飞牛的桌面入口 URL 只认打包时写死的字面量：把 `${wizard_*}` 放进查询串不会被替换
+# （实测请求变成 `/`），所以自定义密钥进不了应用中心登记的入口 URL —— 用户点图标
+# 会先看到登录页，输入自定义密钥后 303 进面板。这一点写进向导 helpText，不承诺做不到的事。
 valid_web_key() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9._~-]{16,64}$'; }
 
 PACKED_KEY_FILE="$APPDEST/bin/webkey"
-KEY="$(tr -d '[:space:]' < "$PACKED_KEY_FILE" 2>/dev/null || true)"
-valid_web_key "$KEY" || {
-  log "安装失败：包内缺少可用的面板密钥 ${PACKED_KEY_FILE}（包不完整，请重新安装）"
-  exit 1
-}
+WIZ_KEY="$(printf '%s' "${wizard_web_key:-}" | tr -d '[:space:]')"
+KEY=""
+KEY_SOURCE=""
+
+if [ -n "$WIZ_KEY" ]; then
+  valid_web_key "$WIZ_KEY" || {
+    log "安装失败：向导里的面板密钥不合法（只允许 16-64 位字母数字 . _ ~ -）"
+    exit 1
+  }
+  KEY="$WIZ_KEY"
+  KEY_SOURCE="向导值"
+elif [ "$MODE" != "install" ] && [ -s "$WEB_KEY_FILE" ]; then
+  CUR_KEY="$(tr -d '[:space:]' < "$WEB_KEY_FILE" 2>/dev/null || true)"
+  if valid_web_key "$CUR_KEY"; then
+    KEY="$CUR_KEY"
+    KEY_SOURCE="现有值（向导留空=不改）"
+  else
+    log "现有 $WEB_KEY_FILE 里的密钥不合法，回落到包内默认密钥"
+  fi
+fi
+
+if [ -z "$KEY" ]; then
+  KEY="$(tr -d '[:space:]' < "$PACKED_KEY_FILE" 2>/dev/null || true)"
+  valid_web_key "$KEY" || {
+    log "安装失败：包内缺少可用的面板密钥 ${PACKED_KEY_FILE}（包不完整，请重新安装）"
+    exit 1
+  }
+  KEY_SOURCE="包内默认 ${PACKED_KEY_FILE}"
+fi
+
 ( umask 077; printf '%s\n' "$KEY" > "$WEB_KEY_FILE" ) || { log "写 $WEB_KEY_FILE 失败"; exit 1; }
 chmod 600 "$WEB_KEY_FILE" 2>/dev/null || true
-log "面板密钥来自包内 ${PACKED_KEY_FILE}（写入 $WEB_KEY_FILE，0600）"
+log "面板密钥来自${KEY_SOURCE}（写入 $WEB_KEY_FILE，0600）"
 WEB_KEY="$KEY"
 
 # ── settings.json：只种一次默认值；lan 每次按上面的解析结果更新 ─────────────────

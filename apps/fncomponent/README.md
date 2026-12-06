@@ -26,6 +26,15 @@
 
 TCP 端口（默认 28996）只是 SSH / 直连调试入口，被占用时服务降级为 socket-only，桌面访问不受影响。
 
+## 宿主能力（可选）
+
+侧栏最后一项「宿主能力」调飞牛桌面给 iframe 内的三项能力：`pickFile`（选文件）、`openFileManager`（打开文件管理器）、`close`（请求关窗）。
+
+- 只在**桌面里打开**时可用：宿主只接受网关 `/app/fncomponent/` 这个同源入口，manifest 的 `micro_app = true` 已就位。裸端口、普通浏览器里 SDK 自判 `isStandaloneWeb`，按钮保持禁用。
+- 结果直接回填页面上的结果面板；不落盘、不改文件（`openFileManager` 只是跳转）。
+- SDK 是第三方代码（`@trimjs/web-app@0.7.0`，压缩单文件 52 KB），放在 `payload/www/vendor/`，来源与版本记在 `vendor/README.md`；`host.js` 里**懒加载**——只有点「连接宿主」才 `import`，直连端口时不会白等 1500 ms 握手超时。
+- 交互只能人眼验：本机无浏览器，自动测能证到「视图渲染 + 3 个按钮默认禁用 + SDK 随包」这一层（`tests/smoke.mjs`）。
+
 ## 目录
 
 ```
@@ -41,10 +50,12 @@ package/                  fnOS 包模板（进包的东西）
 payload/                  由 packaging/build.sh 拷进 app/ 的载荷
   server/serve.py          Unix socket + TCP 双监听，/healthz 就绪探针
   www/                     组件库本体（HTML / CSS / JS 模块）
+  www/host.js              「宿主能力」演示页：选文件 / 打开文件管理器 / 关窗
+  www/vendor/trim-app.js   第三方 SDK @trimjs/web-app 0.7.0（未改动，点按钮时才加载）
 packaging/build.sh        载荷生产线（校验必需文件 → 拷贝 → 写 PROVENANCE.json）
 build-local.sh            本地出包：build.sh → 组装工作区 → 注入占位符 → fnpack build
 tests/accept.sh           装机后自证：状态 / 端点 / 页面与静态资源 / 生命周期 / 运维项
-tests/smoke.mjs           不装机的回归：最小 DOM 替身 import 真 app.js，179 项断言（含手机抽屉导航）
+tests/smoke.mjs           不装机的回归：最小 DOM 替身 import 真 app.js，184 项断言（含手机抽屉导航、宿主能力页）
 ```
 
 ## 响应式断点

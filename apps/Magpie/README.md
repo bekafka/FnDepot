@@ -61,13 +61,21 @@ export OPENAI_API_KEY=sk-magpie-key-...        # 局域网共享时必须带网�
 | 项 | 默认 | 说明 |
 |---|---|---|
 | Web 面板端口 | 3430 | 安装向导可改；应用设置页留空表示不改 |
+| 面板访问密钥 | 包内 `packaging/webkey` | 安装向导 `wizard_web_key` 可填（16-64 位字母数字 `. _ ~ -`）；留空=用包内默认；应用设置页同样可改，留空=不改 |
 | AI 网关端口 | 3425 | 同上；也可以在面板「设置 → 网关端口」里改 |
 | 局域网共享 | 开启 | 关闭后网关只监听 `127.0.0.1`，只有本机能用 |
 
 面板绑定 `0.0.0.0`，但每个请求都要带面板密钥（`?k=` 或登录后的 cookie），无密钥 401。
 
-面板访问密钥**在打包时生成并固定**：`packaging/webkey`（28 位）→ 写进包内 `app/bin/webkey`
+面板访问密钥的**默认值**在打包时固定：`packaging/webkey`（28 位）→ 写进包内 `app/bin/webkey`
 → 构建脚本替换 `ui/config` 里的 `__WEB_KEY__`，入口变成 `/?k=<密钥>`，点桌面图标直接进面板。
+
+安装向导（`wizard/install` 的 `wizard_web_key`）与应用设置页（`wizard/config` 同名字段）可以覆盖它：
+填了就用填的（写入 `$PKGVAR/web-key`，0600，`cmd/main` 启动时导出为 `MAGPIE_WEB_KEY`），留空则沿用当前值 / 包内默认值。
+
+> 自定义密钥的代价：飞牛登记的入口 URL 只认打包时写死的字面量，所以自定义密钥进不了入口链接，
+> 点桌面图标会先停在登录页，输入自定义密钥后才 303 进面板（之后靠 cookie）。
+> 想点图标直接进 = 向导里留空，用包内默认密钥（所有安装共用同一把）。
 
 > 为什么必须打包时写死：飞牛登记的入口 URL 只对 `${host}` / `${wizard_port}` 做替换，
 > **查询串里的占位符会被整个吃掉**（实测 `${wizard_web_key}`、官方支持的 `${wizard_path}` 都变成 `/`，
@@ -83,8 +91,8 @@ export OPENAI_API_KEY=sk-magpie-key-...        # 局域网共享时必须带网�
 # install.env
 wizard_port=3430
 wizard_gateway_port=3425
-wizard_lan=true
-# 面板密钥现在由打包时的 packaging/webkey 决定，安装环境文件只需端口
+# 可选：自定义面板密钥（留空=用包内默认 packing/webkey；填了就点图标先过登录页）
+wizard_web_key=
 appcenter-cli install-fpk Magpie-<version>-arm.fpk --env install.env
 ```
 
