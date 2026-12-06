@@ -580,6 +580,22 @@
               "size": 153052
             }
           }
+        },
+        "1.1.1": {
+          "changelog": "包内介绍去掉源作者一段，只留应用说明；桌面入口走网关、宿主能力五项不变",
+          "updated_at": "2026-12-06T04:04:48Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/FnComponent-v1.1.1/FnComponent-1.1.1-x86.fpk",
+              "sha256": "b035f13993a2cef48440e6da6629efebf8f16499d64290a62ee7549905eef802",
+              "size": 152906
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/FnComponent-v1.1.1/FnComponent-1.1.1-arm.fpk",
+              "sha256": "69d617c83021fa15780595ef097d035c87086555067de22269fd5d9e1c9f5adc",
+              "size": 152904
+            }
+          }
         }
       },
       "service_port": "28996",
