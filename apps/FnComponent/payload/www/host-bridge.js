@@ -11,6 +11,12 @@ export const DEMO_DIR = '/vol1/1000';
 
 let sdkPromise = null;
 
+/* 页面是否跑在宿主窗口里。SDK 自己的判据也是这条（window.parent !== window），
+ * 直连端口或在普通浏览器标签里打开时为 false，也就没有宿主桥。 */
+export function inFrame() {
+  return window.parent !== window;
+}
+
 /* 连一次，之后复用同一个实例；连失败允许重试 */
 export function connectHost() {
   sdkPromise ||= import(SDK_PATH)

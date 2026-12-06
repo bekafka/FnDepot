@@ -12,7 +12,7 @@ import { el } from './core/dom.js';
 import { Button } from './ui/atoms.js';
 import { Alert, createModal } from './ui/feedback.js';
 import { Section, Demo, Panel } from './ui/demo.js';
-import { connectHost, DEMO_DIR } from './host-bridge.js';
+import { connectHost, inFrame, DEMO_DIR } from './host-bridge.js';
 
 let hostApp = null;
 let lastPicked = null; /* 选文件的结果，给「文件详情」复用 */
@@ -29,6 +29,17 @@ export function HostView({ toast }) {
   const setStatus = (kind, text) => {
     status.className = 'host-status is-' + kind;
     status.textContent = text;
+  };
+
+  /* SDK 里有些方法（比如 getWebMethods）是同步的：没连上宿主时它直接 throw，
+   * 不会返回 rejected promise。统一包一层，叫「探一下能力」而不是「连接失败」。 */
+  const probe = (fn) => {
+    try {
+      const out = fn();
+      return Promise.resolve(out).catch(() => null);
+    } catch (err) {
+      return Promise.resolve(null);
+    }
   };
 
   const acts = [
@@ -118,30 +129,43 @@ export function HostView({ toast }) {
     pill: true,
     onClick: async () => {
       setStatus('busy', '连接中…');
+      const env = {
+        href: location.href,
+        inFrame: inFrame(),
+        referrer: document.referrer || '(空：不是被别的页面嵌进来的)',
+        ua: navigator.userAgent.slice(0, 90),
+      };
       try {
         const inst = await connectHost();
         hostApp = inst;
-        const cfg = await inst.getPlatformConfig().catch(() => null);
+        const cfg = await probe(() => inst.getPlatformConfig());
         /* 把宿主自报的能力也列出来：调不通的 API 先看这里有没有 */
-        const caps = typeof inst.getHostCapabilities === 'function'
-          ? await inst.getHostCapabilities().catch(() => null) : null;
-        const methods = typeof inst.getWebMethods === 'function'
-          ? await inst.getWebMethods().catch(() => null) : null;
+        const caps = await probe(() => (typeof inst.getHostCapabilities === 'function'
+          ? inst.getHostCapabilities() : null));
+        const methods = await probe(() => (typeof inst.getWebMethods === 'function'
+          ? inst.getWebMethods() : null));
         const standalone = Boolean(inst.isStandaloneWeb);
-        setStatus(standalone ? 'bad' : 'ok', standalone ? 'standalone：没连上宿主' : '已连上宿主');
+        setStatus(standalone ? 'bad' : 'ok', standalone ? 'standalone：没有宿主桥' : '已连上宿主');
         enable(!standalone);
+        if (standalone) hostApp = null;
         show('ready', {
+          env,
           isWeb: inst.isWeb,
           isStandaloneWeb: inst.isStandaloneWeb,
           platformConfig: cfg,
           hostCapabilities: caps,
           webMethods: methods,
+          hint: standalone
+            ? (env.inFrame
+              ? '在 iframe 里但宿主没应答握手（检查是不是从飞牛桌面打开、manifest 是不是 micro_app = true）'
+              : '不在 iframe 里：直连端口或在浏览器标签打开了，没有宿主桥。请回飞牛桌面点开「fnOS组件库」')
+            : null,
         });
-        toast(standalone ? '不在飞牛桌面里，宿主能力不可用' : '已连上宿主', standalone ? 'warn' : 'ok');
+        toast(standalone ? '没有宿主桥：请从飞牛桌面打开本应用' : '已连上宿主', standalone ? 'warn' : 'ok');
       } catch (err) {
         setStatus('bad', '连接失败');
         enable(false);
-        show('连接失败', { error: err && err.message ? err.message : String(err) });
+        show('连接失败', { env, error: err && err.message ? err.message : String(err) });
         toast('连接宿主失败', 'danger');
       }
     },

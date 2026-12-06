@@ -1,7 +1,8 @@
 # FnComponent · 飞牛 fnOS 应用包
 
-把 FnComponent（按飞牛音乐观感重做的组件库：外壳 / 基础 / 表单 / 数据 / 反馈 / 导航 / 图标）做成飞牛 fnOS 可安装的
-`FnComponent.fpk`：装完在桌面出现「fnOS组件库」，点开就是一个可交互的组件预览站。
+把 FnComponent（给 AI 用的飞牛界面参考：外壳 / 基础 / 表单 / 数据 / 反馈 / 导航 / 布局 / 图标，约 50 个组件、
+60 个图标，按飞牛音乐与桌面的观感对齐）做成飞牛 fnOS 可安装的 `FnComponent.fpk`：装完在桌面出现
+「fnOS组件库」，点开就是一个可交互的组件预览站。
 
 纯静态页面 + 飞牛自带的 Python 3，**无编译、无 npm、无第三方依赖**，arm64 与 x86 共用同一份载荷。
 
@@ -13,7 +14,7 @@
 | 发布者（发布到应用源） | bekafka（[FnDepot](https://github.com/bekafka/FnDepot)） | `distributor` / `distributor_url` |
 | 源作者（本项目的创造者与权利源头） | bekafka（[bekafka/FnDepot](https://github.com/bekafka/FnDepot)） | `source_author` / `source_author_url` |
 
-自研应用，源作者就是本应用源的维护者。口径见 FnFactory 的 [`specs/authorship.md`](https://github.com/bekafka/FnFactory/blob/main/specs/authorship.md)。
+组件的观感参照**飞牛官方音乐应用的前端 UI 设计**重做；图标来自 Iconoir（MIT）；打包与飞牛适配由本应用源的维护者完成。口径见 FnFactory 的 [`specs/authorship.md`](https://github.com/bekafka/FnFactory/blob/main/specs/authorship.md)。
 
 ## 为什么是微应用（micro_app）
 
@@ -26,14 +27,18 @@
 
 TCP 端口（默认 28996）只是 SSH / 直连调试入口，被占用时服务降级为 socket-only，桌面访问不受影响。
 
+`app/ui/config` **不写 `port`**，打开 URL 交给网关决定。写了 `port` 会把打开地址钉死在
+`http://<NAS IP>:<port><url>`，端口一顺延桌面点开就打不开（实例见 FnFactory `specs/pitfalls.md` 第 20 条）。
+
 ## 宿主能力（可选）
 
-侧栏最后一项「宿主能力」调飞牛桌面给 iframe 内的三项能力：`pickFile`（选文件）、`openFileManager`（打开文件管理器）、`close`（请求关窗）。
+侧栏最后一项「宿主能力」调飞牛桌面给 iframe 内的五项能力：`pickFile`（选文件）、`openFileManager`（打开文件管理器）、
+`showFileDetails`（看文件详情）、退出前确认（`createModal` + `close` 组合）、`close`（请求关窗）。
 
 - 只在**桌面里打开**时可用：宿主只接受网关 `/app/FnComponent/` 这个同源入口，manifest 的 `micro_app = true` 已就位。裸端口、普通浏览器里 SDK 自判 `isStandaloneWeb`，按钮保持禁用。
 - 结果直接回填页面上的结果面板；不落盘、不改文件（`openFileManager` 只是跳转）。
 - SDK 是第三方代码（`@trimjs/web-app@0.7.0`，压缩单文件 52 KB），放在 `payload/www/vendor/`，来源与版本记在 `vendor/README.md`；`host.js` 里**懒加载**——只有点「连接宿主」才 `import`，直连端口时不会白等 1500 ms 握手超时。
-- 交互只能人眼验：本机无浏览器，自动测能证到「视图渲染 + 3 个按钮默认禁用 + SDK 随包」这一层（`tests/smoke.mjs`）。
+- 交互只能人眼验：本机无浏览器，自动测能证到「视图渲染 + 5 个按钮默认禁用 + SDK 随包」这一层（`tests/smoke.mjs`）。
 
 ## 目录
 
