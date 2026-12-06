@@ -580,6 +580,22 @@
               "size": 132717
             }
           }
+        },
+        "1.0.5": {
+          "changelog": "新增「宿主能力」演示页：宿主文件选择器、打开文件管理器、请求关窗（只在飞牛桌面里可用，直连端口是 standalone，按钮保持禁用）",
+          "updated_at": "2026-12-06T01:29:10Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.5/fncomponent-1.0.5-x86.fpk",
+              "sha256": "289549c12980ecf288623956f229445a816863ac4e924dda504bd96e1491daa9",
+              "size": 151136
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/fncomponent-v1.0.5/fncomponent-1.0.5-arm.fpk",
+              "sha256": "c9f9791d58e990779142e8280236f71a296b2be74319c7610bbc16b4f3441c4b",
+              "size": 151137
+            }
+          }
         }
       },
       "service_port": "28996",
