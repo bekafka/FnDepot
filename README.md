@@ -19,7 +19,7 @@ https://github.com/bekafka/FnDepot
 | 应用 | 键名 | 版本 | 架构 | 原作者 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | [Motrix](assets/Motrix/README.md) | `Motrix` | 2.4.8 | arm / x86 | [agalwood/Motrix](https://github.com/agalwood/Motrix) | 下载管理器，支持 HTTP / FTP / BT / 磁力，Web 面板，aria2 内核 |
-| [Magpie](assets/Magpie/README.md) | `Magpie` | 0.1.5666-3 | arm / x86 | [yetone/magpie](https://github.com/yetone/magpie) | 多模型 API 网关：OpenAI / Anthropic / Gemini 互译，含路由、Skills / MCP、额度统计 |
+| [Magpie](assets/Magpie/README.md) | `Magpie` | 0.1.5878 | arm / x86 | [yetone/magpie](https://github.com/yetone/magpie) | 多模型 API 网关：OpenAI / Anthropic / Gemini 互译，含路由、Skills / MCP、额度统计 |
 | [pnpm](assets/pnpm/README.md) | `pnpm` | 12.27.0 | arm / x86 | [pnpm/pnpm](https://github.com/pnpm/pnpm) | Node.js 包管理器，单文件版，装完即可用 `pnpm` |
 | [gh cli](assets/gh-cli/README.md) | `gh-cli` | 2.106.1 | arm / x86 | [cli/cli](https://github.com/cli/cli) | GitHub 命令行工具，装完即可用 `gh` |
 | [uv bin](assets/uvbin/README.md) | `uvbin` | 0.13.13 | arm / x86 | [astral-sh/uv](https://github.com/astral-sh/uv) | Python 包与项目管理器，装完即可用 `uv` / `uvx` |
