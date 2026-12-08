@@ -154,6 +154,22 @@
               "size": 43985510
             }
           }
+        },
+        "0.1.5962": {
+          "changelog": "跟随上游 v0.1.5962：Fixed an issue where comments sent to Pi or OpenCode weren't reaching npm-installed agents on Windows.",
+          "updated_at": "2026-12-08T18:24:20Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5962/Magpie-0.1.5962-x86.fpk",
+              "sha256": "de8e0c4cb53517e6d1cd141a67b41504f702f36bba4a13f0078f46443d6de104",
+              "size": 47540181
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.5962/Magpie-0.1.5962-arm.fpk",
+              "sha256": "6aa6b9b78b87758535c13b74e9508e5e9958f497482c8e54e8f2050bc72829bf",
+              "size": 44395104
+            }
+          }
         }
       },
       "service_port": "3430",
