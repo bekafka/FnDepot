@@ -231,6 +231,22 @@
               "size": 26599583
             }
           }
+        },
+        "12.28.0": {
+          "changelog": "跟随上游 v12.28.0：`pnpm add -g` installs `aqua:` and `gh-release:` tools, such as `pnpm add -g just@aqua:casey/just`. Their commands are linked into the global bin directory as executables, and `pnp",
+          "updated_at": "2026-12-08T01:58:58Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.28.0/pnpm-12.28.0-x86.fpk",
+              "sha256": "25828d9d83bd1289a96a56344b5a6ecfb28ebd7d1e67767047e85fd8fb50a5e3",
+              "size": 28593124
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.28.0/pnpm-12.28.0-arm.fpk",
+              "sha256": "3f9c2b3908782ab86f23f3e16b6816e1f562cf7a9f8b26285121ffcbac9f01f1",
+              "size": 26658036
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
