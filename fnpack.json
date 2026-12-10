@@ -279,6 +279,22 @@
               "size": 26658036
             }
           }
+        },
+        "12.29.0": {
+          "changelog": "跟随上游 v12.29.0：`pnpm install --filter` accepts a selector that names direct dependencies, such as `--filter \".>eslint\"` or `--filter \"app>:prod\"`. pnpm then installs only those dependencies of th",
+          "updated_at": "2026-12-10T03:05:39Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.29.0/pnpm-12.29.0-x86.fpk",
+              "sha256": "c3b65cb5c7023b5d886a30e837d622a4444f3ca29e6c857eca4c31b81d1dd5e9",
+              "size": 28837177
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.29.0/pnpm-12.29.0-arm.fpk",
+              "sha256": "ca5f8530a4bb172cde5b3455381a7e9e67587077c799fb076b8c18d159e057f7",
+              "size": 26875959
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
