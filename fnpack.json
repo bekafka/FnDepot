@@ -170,6 +170,22 @@
               "size": 44395104
             }
           }
+        },
+        "0.1.6068": {
+          "changelog": "跟随上游 v0.1.6068：Updated the gateway to read masked request bodies in place, reducing unnecessary data copying.",
+          "updated_at": "2026-12-10T03:04:03Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6068/Magpie-0.1.6068-x86.fpk",
+              "sha256": "68725a8077350cf5ab1bb9f9ef2ffdd61fb878db630ac6f0bae0393eb4011832",
+              "size": 47724506
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6068/Magpie-0.1.6068-arm.fpk",
+              "sha256": "7b568eee6c7b47e3d887ffd4bd08ed2914ffbd19432a29b3d3f974e17141b6df",
+              "size": 44575329
+            }
+          }
         }
       },
       "service_port": "3430",
