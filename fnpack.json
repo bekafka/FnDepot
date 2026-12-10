@@ -619,6 +619,22 @@
               "size": 96954942
             }
           }
+        },
+        "0.22.0": {
+          "changelog": "跟随上游 v0.22.0：**扩展的自定义页脚和页眉**：`ctx.ui.setFooter()` 和 `ctx.ui.setHeader()` 不再是空操作。自定义页脚显示在输入框下方，取代状态行（与 pi 一样",
+          "updated_at": "2026-12-10T22:39:16Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.0/PiWeb-0.22.0-x86.fpk",
+              "sha256": "1319c8d219280a992a5487f2067cc3c21cfa393d2054463f5d5e47a6b525eb43",
+              "size": 99305202
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.0/PiWeb-0.22.0-arm.fpk",
+              "sha256": "f64c736f9c419969d53f64440542dd19a0387266b335d244e16b036c690ec707",
+              "size": 96614777
+            }
+          }
         }
       },
       "service_port": "30141",
