@@ -480,6 +480,22 @@
               "size": 13773661
             }
           }
+        },
+        "2.107.0": {
+          "changelog": "跟随上游 v2.107.0：Add SHA-256 repository support to `gh repo create`, `gh extension create`, and `gh pr create` by @babakks in [#15235](https://github.com/cli/cli/pull/15235)",
+          "updated_at": "2026-12-10T22:41:42Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/gh-cli-v2.107.0/gh-cli-2.107.0-x86.fpk",
+              "sha256": "6acc95a20e54a3f2402042161cd60b2d2b64ce42a0f2f4a7b6e7642b3d59c342",
+              "size": 15186423
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/gh-cli-v2.107.0/gh-cli-2.107.0-arm.fpk",
+              "sha256": "8865384156600e303972027a06d5ea1a182781adaaaca147a003c51efe90d011",
+              "size": 13800926
+            }
+          }
         }
       },
       "readme_url": "assets/gh-cli/README.md"
