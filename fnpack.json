@@ -408,6 +408,22 @@
               "size": 17125286
             }
           }
+        },
+        "0.13.14": {
+          "changelog": "跟随上游 0.13.14：Suggest `uv init` when a project command cannot find `pyproject.toml` ([astral-sh/uv#23580](https://github.com/astral-sh/uv/pull/23580))",
+          "updated_at": "2026-12-10T22:40:38Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.14/uvbin-0.13.14-x86.fpk",
+              "sha256": "361b920f9281b7e7825c9f95b25cf9c258ffe5702e6e9147fb58c03e9a8be184",
+              "size": 18183625
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.14/uvbin-0.13.14-arm.fpk",
+              "sha256": "2b0273ff10ead37dfc81fc4161ecc427b5ba1d48c3d7fef81abe9a30bbd36052",
+              "size": 17455918
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
