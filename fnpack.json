@@ -667,6 +667,22 @@
               "size": 96614777
             }
           }
+        },
+        "0.22.1": {
+          "changelog": "跟随上游 v0.22.1：**俄语界面**：内置 Russian（ru）语言包，浏览器语言为 `ru` / `ru-*` 时自动选用。(#2044，感谢 andrewozhegin-hash)",
+          "updated_at": "2026-12-11T15:02:54Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.1/PiWeb-0.22.1-x86.fpk",
+              "sha256": "f3ed33704a7fc734bf40fe3023ffd3375b7c385810c9f16f810befd803d4e4b5",
+              "size": 104996070
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.1/PiWeb-0.22.1-arm.fpk",
+              "sha256": "e02eb516edf7d00417bfc70f6bbec99f459edbd517e2dfaf4c43541a42e1b1ec",
+              "size": 101888472
+            }
+          }
         }
       },
       "service_port": "30141",
