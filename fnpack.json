@@ -186,6 +186,22 @@
               "size": 44575329
             }
           }
+        },
+        "0.1.6226": {
+          "changelog": "跟随上游 v0.1.6226：gateway: a turn sent while another's bound thinking was refused is asked again without that block alone (#8664)",
+          "updated_at": "2026-12-11T15:07:58Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6226/Magpie-0.1.6226-x86.fpk",
+              "sha256": "e8951d853d53f4593714402fa5f34b62e3d3a582cf3c34bc98ab702344da9db9",
+              "size": 48175436
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6226/Magpie-0.1.6226-arm.fpk",
+              "sha256": "c2408c36f278e27cacc92c6dfa294e110e35a5aaa3078c6e06a20d1f5a9ef017",
+              "size": 44968806
+            }
+          }
         }
       },
       "service_port": "3430",
