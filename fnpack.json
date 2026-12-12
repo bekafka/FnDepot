@@ -699,6 +699,22 @@
               "size": 101888472
             }
           }
+        },
+        "0.22.2": {
+          "changelog": "跟随上游 v0.22.2：**回到分叉来源会话**：分叉出来的会话在 Session info 面板中显示「分叉自 <父会话>」，点击即可打开父会话；父会话已不存在时不显示。",
+          "updated_at": "2026-12-12T09:33:26Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.2/PiWeb-0.22.2-x86.fpk",
+              "sha256": "bec23030fd75f9f57ba45918e20888919c5d4b98f46d1608543441000c63943b",
+              "size": 104842667
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.22.2/PiWeb-0.22.2-arm.fpk",
+              "sha256": "80885234f78dbd9a9e1d043c696708f04a8d3b595eb301b343786fd6ac0f340f",
+              "size": 101720293
+            }
+          }
         }
       },
       "service_port": "30141",
