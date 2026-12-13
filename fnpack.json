@@ -202,6 +202,22 @@
               "size": 44968806
             }
           }
+        },
+        "0.1.6343": {
+          "changelog": "跟随上游 v0.1.6343：Improved session handling to reuse memory when reading long lines, reducing overhead.",
+          "updated_at": "2026-12-13T04:27:59Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6343/Magpie-0.1.6343-x86.fpk",
+              "sha256": "06b4b80a5cf76f9c9a54925fa01a606dbb5857827f8507837bbb4d7848d855e2",
+              "size": 48758469
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6343/Magpie-0.1.6343-arm.fpk",
+              "sha256": "a58d5504c23d44de77d4b9194ceba089ab590efede9a041ddd0138b3db117d5b",
+              "size": 45526418
+            }
+          }
         }
       },
       "service_port": "3430",
