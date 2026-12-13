@@ -456,6 +456,22 @@
               "size": 17455918
             }
           }
+        },
+        "0.13.15": {
+          "changelog": "跟随上游 0.13.15：Add CPython 3.14.11 and 3.15.3 ([astral-sh/uv#23535](https://github.com/astral-sh/uv/pull/23535))",
+          "updated_at": "2026-12-13T04:28:54Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.15/uvbin-0.13.15-x86.fpk",
+              "sha256": "b84cc78702b9b7f0222c39086a25438ce41832bb16f1ffbcffdb2f15736ba23b",
+              "size": 18161959
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.15/uvbin-0.13.15-arm.fpk",
+              "sha256": "1f5e3e2dcf1749a8872fae402d6c7fb1750bb3a04206b1a6fb74d7469d52db29",
+              "size": 17590610
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
