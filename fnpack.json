@@ -218,6 +218,22 @@
               "size": 45526418
             }
           }
+        },
+        "0.1.6462": {
+          "changelog": "跟随上游 v0.1.6462：Gateway responses now return a stage’s arrays as a single set.",
+          "updated_at": "2026-12-14T14:05:12Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6462/Magpie-0.1.6462-x86.fpk",
+              "sha256": "ec64762444af330ae01f1e9c44133e5cdcea00733e4fbfeeb47c1b2fed3f886f",
+              "size": 49183792
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6462/Magpie-0.1.6462-arm.fpk",
+              "sha256": "d6fa4d01436f2744b65104286c936556eb71676c288066197ba1c8cd31f3f1ff",
+              "size": 45908753
+            }
+          }
         }
       },
       "service_port": "3430",
