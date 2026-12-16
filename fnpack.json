@@ -504,6 +504,22 @@
               "size": 17590610
             }
           }
+        },
+        "0.13.16": {
+          "changelog": "跟随上游 0.13.16：Write the PEP 838 `python-version` field to `pyvenv.cfg` ([astral-sh/uv#20569](https://github.com/astral-sh/uv/pull/20569))",
+          "updated_at": "2026-12-16T08:38:10Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.16/uvbin-0.13.16-x86.fpk",
+              "sha256": "9dc1d45586f5cafc06a566693fc3a13c4822b0a580c5c624e83ad4ea20a230d5",
+              "size": 18240735
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.16/uvbin-0.13.16-arm.fpk",
+              "sha256": "b5ab83c072347a729e6e37ad34efc16c2a30385b0f70ab6f53fc2040848c7263",
+              "size": 17540703
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
