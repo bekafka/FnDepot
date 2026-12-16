@@ -234,6 +234,22 @@
               "size": 45908753
             }
           }
+        },
+        "0.1.6632": {
+          "changelog": "跟随上游 v0.1.6632：Removed the one-time \"What magpie sends\" corner notice from the interface.",
+          "updated_at": "2026-12-16T08:36:56Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6632/Magpie-0.1.6632-x86.fpk",
+              "sha256": "f7a8250800469c947e8c2bc46ace05454b3803dc008ae84947f11e856e2406fa",
+              "size": 50114582
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6632/Magpie-0.1.6632-arm.fpk",
+              "sha256": "8d89e143b40a368d47bbffe9290de1cdd1a9a5e984e0afb8ef7b010855af4e81",
+              "size": 46797145
+            }
+          }
         }
       },
       "service_port": "3430",
