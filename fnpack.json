@@ -250,6 +250,22 @@
               "size": 46797145
             }
           }
+        },
+        "0.1.6649": {
+          "changelog": "跟随上游 v0.1.6649：Consolidated duplicate “Skills Advanced” entries in the library and added a router filter.",
+          "updated_at": "2026-12-17T13:04:07Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6649/Magpie-0.1.6649-x86.fpk",
+              "sha256": "617c573d0589df298814adf85bfa16ee69d35cd90b4dbcaa68f0d51e7bc2f77b",
+              "size": 50273381
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6649/Magpie-0.1.6649-arm.fpk",
+              "sha256": "def4e1fc9de18d0ae5a907d67aa76befea5810df6e9a734f6f85821fb3d82466",
+              "size": 46957194
+            }
+          }
         }
       },
       "service_port": "3430",
