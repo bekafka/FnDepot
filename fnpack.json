@@ -552,6 +552,22 @@
               "size": 17540703
             }
           }
+        },
+        "0.13.17": {
+          "changelog": "跟随上游 0.13.17：Allow selection of bundled TLS roots, system TLS roots, or both with `--tls-ca-store` ([astral-sh/uv#23895](https://github.com/astral-sh/uv/pull/23895))",
+          "updated_at": "2026-12-17T13:05:24Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.17/uvbin-0.13.17-x86.fpk",
+              "sha256": "182960e29d757ad29f894bae832cc8104f86f17e7adbc19977a6edbc0ba19875",
+              "size": 18115243
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.13.17/uvbin-0.13.17-arm.fpk",
+              "sha256": "9a4cfb098248ce6f40347e8201db2e09a0f0553fa18b2b1f8b5c2067eba45599",
+              "size": 17678672
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
