@@ -608,6 +608,22 @@
               "size": 13800926
             }
           }
+        },
+        "2.108.0": {
+          "changelog": "跟随上游 v2.108.0：Default `gh auth login` to expiring credentials by @BagToad and @babakks in [#15108](https://github.com/cli/cli/pull/15108)",
+          "updated_at": "2026-12-17T05:51:39Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/gh-cli-v2.108.0/gh-cli-2.108.0-x86.fpk",
+              "sha256": "32d90101309dd2361b3cbb9515f8a837d81bcdabe60d315e2ef4b3956c6fd691",
+              "size": 15221870
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/gh-cli-v2.108.0/gh-cli-2.108.0-arm.fpk",
+              "sha256": "daa8139eb7fcba24e7ebdcc7f25a95aeee8dec679cbd54688f93638611f24587",
+              "size": 13828153
+            }
+          }
         }
       },
       "readme_url": "assets/gh-cli/README.md"
