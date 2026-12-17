@@ -359,6 +359,22 @@
               "size": 26875959
             }
           }
+        },
+        "12.30.0": {
+          "changelog": "跟随上游 v12.30.0：An npm package in `devDependencies` can be installed as a tool by setting `dependenciesMeta.<name>.tool` to `true`, or with `pnpm add --save-tool <name>`. pnpm links only the tool'",
+          "updated_at": "2026-12-17T05:50:30Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.30.0/pnpm-12.30.0-x86.fpk",
+              "sha256": "d6a8935a622407253ac59d4dcc81bc790206470e9975927110887daa5d1d2430",
+              "size": 29503713
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.30.0/pnpm-12.30.0-arm.fpk",
+              "sha256": "d93628eadb3032dcfa53f8bbe9b024ebcbc87c1d97e182a55a27cdf9d85211bb",
+              "size": 27469082
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
