@@ -391,6 +391,22 @@
               "size": 27469082
             }
           }
+        },
+        "12.30.1": {
+          "changelog": "跟随上游 v12.30.1：Git dependencies from repositories that use the SHA-256 object format now install. pnpm rejected their 64-character commit hashes as invalid [#19178](https://github.com/pnpm/pnpm/i",
+          "updated_at": "2026-12-18T12:44:10Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.30.1/pnpm-12.30.1-x86.fpk",
+              "sha256": "fc64ce3b651676469fe49e728e4a1dfb7bbdddb89135a74473bad17f0ceea637",
+              "size": 29506478
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.30.1/pnpm-12.30.1-arm.fpk",
+              "sha256": "e84a9267c1ba07925dc27ee6fbec18429c0284f8d0cf14fb81eef6d462a27ecc",
+              "size": 27471850
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
