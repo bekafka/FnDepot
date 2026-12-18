@@ -266,6 +266,22 @@
               "size": 46957194
             }
           }
+        },
+        "0.1.6697": {
+          "changelog": "跟随上游 v0.1.6697：Gateway now uses the actual prompt token count from message deltas instead of the initial estimate at message start, improving token usage accuracy.",
+          "updated_at": "2026-12-18T22:02:05Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6697/Magpie-0.1.6697-x86.fpk",
+              "sha256": "09957bfef52c91686223e9ba3d2559130de9ce3e71edf23c5e5cc3927fb4c3b3",
+              "size": 50533701
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6697/Magpie-0.1.6697-arm.fpk",
+              "sha256": "e650d640904dcc634b7c09b2c8927133300ff93b8b5a795a2c52662f6218488c",
+              "size": 47206382
+            }
+          }
         }
       },
       "service_port": "3430",
