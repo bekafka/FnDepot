@@ -859,6 +859,22 @@
               "size": 101720293
             }
           }
+        },
+        "0.23.0": {
+          "changelog": "跟随上游 v0.23.0：**Mac**：支持 Apple 芯片和 Intel，需要 macOS 13.5 以上。首次打开需在「系统设置 → 隐私与安全性」点「仍要打开」。见 [Pi Web for Mac](https://",
+          "updated_at": "2026-12-18T12:42:58Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.23.0/PiWeb-0.23.0-x86.fpk",
+              "sha256": "a43be565fb0d60c48f93a603fbd8742fe9e6774f1f5f8830bb52310bfda6742a",
+              "size": 105137633
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.23.0/PiWeb-0.23.0-arm.fpk",
+              "sha256": "e21185de50ba81e8f94ec0c4927ffd8bcc011d083f3d963ce59d2656b83aee0d",
+              "size": 101973097
+            }
+          }
         }
       },
       "service_port": "30141",
