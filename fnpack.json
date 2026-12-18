@@ -600,6 +600,22 @@
               "size": 17678672
             }
           }
+        },
+        "0.14.0": {
+          "changelog": "跟随上游 0.14.0：**Use content-addressed caching by default** ([astral-sh/uv#23819](https://github.com/astral-sh/uv/pull/23819), [astral-sh/uv#23948](https://github.com/astral-sh/uv/pull/23948))",
+          "updated_at": "2026-12-18T22:08:05Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.14.0/uvbin-0.14.0-x86.fpk",
+              "sha256": "a33e6b4e254d90d327cf0664fbe588f5575da5cc3a191dbb5720a50b8d2a543a",
+              "size": 17790585
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/uvbin-v0.14.0/uvbin-0.14.0-arm.fpk",
+              "sha256": "2af2c11984b61508e85fc77977158d168d8e0190922dd624972ce63029adf727",
+              "size": 17239675
+            }
+          }
         }
       },
       "readme_url": "assets/uvbin/README.md"
