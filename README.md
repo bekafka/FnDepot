@@ -23,7 +23,7 @@ https://github.com/bekafka/FnDepot
 | [pnpm](assets/pnpm/README.md) | `pnpm` | 12.30.1 | arm / x86 | [pnpm/pnpm](https://github.com/pnpm/pnpm) | Node.js 包管理器，单文件版，装完即可用 `pnpm` |
 | [gh cli](assets/gh-cli/README.md) | `gh-cli` | 2.108.0 | arm / x86 | [cli/cli](https://github.com/cli/cli) | GitHub 命令行工具，装完即可用 `gh` |
 | [uv bin](assets/uvbin/README.md) | `uvbin` | 0.14.0 | arm / x86 | [astral-sh/uv](https://github.com/astral-sh/uv) | Python 包与项目管理器，装完即可用 `uv` / `uvx` |
-| [Bun](assets/bunjs/README.md) | `bunjs` | 1.4.5 | arm / x86 | [oven-sh/bun](https://github.com/oven-sh/bun) | JS / TS 运行时、包管理器、打包器、测试运行器合一 |
+| [Bun](assets/bunjs/README.md) | `bunjs` | 1.5.0 | arm / x86 | [oven-sh/bun](https://github.com/oven-sh/bun) | JS / TS 运行时、包管理器、打包器、测试运行器合一 |
 | [Cloudflare 优选](assets/CloudflareIP/README.md) | `CloudflareIP` | 1.0.0 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 为 Cloudflare 域名挑选低延迟边缘 IP，写入 `/etc/hosts` 受管区块，可一键还原 |
 | [PhotoCraft](assets/PhotoCraft/README.md) | `PhotoCraft` | 0.20.1 | arm / x86 | [storytold/photocraft](https://github.com/storytold/photocraft) | 浏览器内图像编辑器，支持图层、蒙版、文字、PSD 读写 |
 | [OES3D](assets/OES3D/README.md) | `OES3D` | 1.0.2 | arm | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 网心云 OES 3D 机箱模型与指示灯面板，仅 arm64 |

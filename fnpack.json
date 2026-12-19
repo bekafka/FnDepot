@@ -784,6 +784,22 @@
               "size": 53283366
             }
           }
+        },
+        "1.5.0": {
+          "changelog": "跟随上游 bun-v1.5.0：[@0xh3x](https://github.com/0xh3x)",
+          "updated_at": "2026-12-19T05:08:44Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/bunjs-v1.5.0/bunjs-1.5.0-x86.fpk",
+              "sha256": "8ec268ff05f2d489c5ccda2cb2d0a4a1ec725a476df229e5f129d3ea036da19c",
+              "size": 81701458
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/bunjs-v1.5.0/bunjs-1.5.0-arm.fpk",
+              "sha256": "336dd19987a5fca41140026dd28a04d13613b705fd67155408712ca42de4f38f",
+              "size": 79838565
+            }
+          }
         }
       },
       "readme_url": "assets/bunjs/README.md"
