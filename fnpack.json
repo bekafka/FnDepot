@@ -282,6 +282,22 @@
               "size": 47206382
             }
           }
+        },
+        "0.1.6876": {
+          "changelog": "跟随上游 v0.1.6876：Fixed an issue where a provider's key picks could be served without the full set.",
+          "updated_at": "2026-12-20T05:01:00Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6876/Magpie-0.1.6876-x86.fpk",
+              "sha256": "74f69fccebbcde0c354b92b0677a8faee98f6776ab46ef7de4a971387b1759d5",
+              "size": 50979836
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.6876/Magpie-0.1.6876-arm.fpk",
+              "sha256": "e4002ea03cb5d8594991a547e1da366746db28f1c1388d9c778f340d893016da",
+              "size": 47613729
+            }
+          }
         }
       },
       "service_port": "3430",
