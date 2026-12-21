@@ -298,6 +298,22 @@
               "size": 47613729
             }
           }
+        },
+        "0.1.7010": {
+          "changelog": "跟随上游 v0.1.7010：The live stage row now shows outer and nested matched intents.",
+          "updated_at": "2026-12-21T05:40:17Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7010/Magpie-0.1.7010-x86.fpk",
+              "sha256": "b2d56dae4af4b89708ef7c35be2e00da920a9ced7fdb63d02375dfc25dd531fe",
+              "size": 51330818
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7010/Magpie-0.1.7010-arm.fpk",
+              "sha256": "155433d1a62b0e6aee56a15c435dd73de79dd322a6a218c5dc20438ed40ce01c",
+              "size": 47937579
+            }
+          }
         }
       },
       "service_port": "3430",
