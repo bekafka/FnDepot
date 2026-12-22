@@ -987,6 +987,22 @@
               "size": 101973097
             }
           }
+        },
+        "0.24.1": {
+          "changelog": "跟随上游 v0.24.1：**升级到 pi 1.11.0**：新增 Claude Opus 5.6、Claude Sonnet 5.6 和 Gemini Helium，详见 [pi 1.11.0 发布说明](https://github.com/earendil-works/pi/releases/tag/v1.11.0)�",
+          "updated_at": "2026-12-22T23:05:13Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.24.1/PiWeb-0.24.1-x86.fpk",
+              "sha256": "aa774a170eacc468cfb926f2d0910dafbe3f23fc8f9c375b70efd6cafecc8908",
+              "size": 105336193
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.24.1/PiWeb-0.24.1-arm.fpk",
+              "sha256": "f5125bcb3fe432a60ed7d57a72c084f35b987b9e4fc1f2a39e0f434644083ebd",
+              "size": 102179104
+            }
+          }
         }
       },
       "service_port": "30141",
