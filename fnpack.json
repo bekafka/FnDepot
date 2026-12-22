@@ -314,6 +314,22 @@
               "size": 47937579
             }
           }
+        },
+        "0.1.7077": {
+          "changelog": "跟随上游 v0.1.7077：Fixed provider billing so a key's own price rate no longer bills the model's set price too.",
+          "updated_at": "2026-12-22T14:02:27Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7077/Magpie-0.1.7077-x86.fpk",
+              "sha256": "22c6aa58edbe7b9bf970306f60d447a902fe652a559731b149c38adeb81db0ee",
+              "size": 51513224
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7077/Magpie-0.1.7077-arm.fpk",
+              "sha256": "24b5cad4be3b3685ffece7c505bec10c07894a19759986081e3421541a5e9b6d",
+              "size": 48131512
+            }
+          }
         }
       },
       "service_port": "3430",
