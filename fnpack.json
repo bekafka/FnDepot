@@ -330,6 +330,22 @@
               "size": 48131512
             }
           }
+        },
+        "0.1.7293": {
+          "changelog": "跟随上游 v0.1.7293：magpie route now tells you why a request went where it did, by its route id (#10922).",
+          "updated_at": "2026-12-23T22:59:52Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7293/Magpie-0.1.7293-x86.fpk",
+              "sha256": "73ee80b4f94b4e3623f3241225a0671370e1003bc14bb17942028a9bf154c435",
+              "size": 58291215
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7293/Magpie-0.1.7293-arm.fpk",
+              "sha256": "a29608baf05f1fa4eb3f131f78133d72f72a61e85d9e3e2946b312aae687b718",
+              "size": 54532461
+            }
+          }
         }
       },
       "service_port": "3430",
