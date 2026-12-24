@@ -1019,6 +1019,22 @@
               "size": 102179104
             }
           }
+        },
+        "0.25.0": {
+          "changelog": "跟随上游 v0.25.0：**启动时的安全检查**。Pi Web 每次启动前都会在两份 Next.js 配置中同步更新预览密钥，确保密码验证和请求来源检查生效。任一文件更新�",
+          "updated_at": "2026-12-24T13:50:31Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.25.0/PiWeb-0.25.0-x86.fpk",
+              "sha256": "b94a2d4f51b03c440b18edf83ef84f5fa7741976e10ad2a56f5718e4588aadcc",
+              "size": 105367764
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.25.0/PiWeb-0.25.0-arm.fpk",
+              "sha256": "cc7377a3fefcef2bccf6199decc9e4a6e069023ed77e7d413bc7b2e4eeab5b69",
+              "size": 102287035
+            }
+          }
         }
       },
       "service_port": "30141",
