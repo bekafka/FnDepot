@@ -346,6 +346,22 @@
               "size": 54532461
             }
           }
+        },
+        "0.1.7577": {
+          "changelog": "跟随上游 v0.1.7577：A shared group's page now names its routing the same way as the app, covering all fifteen routing options.",
+          "updated_at": "2026-12-25T06:02:10Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7577/Magpie-0.1.7577-x86.fpk",
+              "sha256": "25ab7f9701dd081748b42d4db477f42c8dbd8eaa49de44a3fc02d7c9f80af609",
+              "size": 59762436
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7577/Magpie-0.1.7577-arm.fpk",
+              "sha256": "12e8c60fcd36149864557d221090e69688e82b855f65d937003cd9e1c53abb4a",
+              "size": 55881423
+            }
+          }
         }
       },
       "service_port": "3430",
