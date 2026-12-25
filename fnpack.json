@@ -503,6 +503,22 @@
               "size": 27471850
             }
           }
+        },
+        "12.31.0": {
+          "changelog": "跟随上游 v12.31.0：`pnpm fetch --filter` and `--filter-prod` now resolve path and graph selectors such as `{packages/app}...` from `pnpm-lock.yaml` when the workspace uses a shared lockfile. A filter",
+          "updated_at": "2026-12-25T06:03:13Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.31.0/pnpm-12.31.0-x86.fpk",
+              "sha256": "9f51f8cf27e6049d36688af960209d8c6e3aab087b6a71e01c98d3001d8fec00",
+              "size": 30540302
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/pnpm-v12.31.0/pnpm-12.31.0-arm.fpk",
+              "sha256": "0650b5f974222c3ae4dae4593d29b3a906fae9393c931371282fac0b735692ba",
+              "size": 28671119
+            }
+          }
         }
       },
       "readme_url": "assets/pnpm/README.md"
