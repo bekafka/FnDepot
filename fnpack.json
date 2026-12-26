@@ -362,6 +362,22 @@
               "size": 55881423
             }
           }
+        },
+        "0.1.7757": {
+          "changelog": "跟随上游 v0.1.7757：Short requests through the gateway now read settings from disk once and avoid copying settings.",
+          "updated_at": "2026-12-26T13:04:19Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7757/Magpie-0.1.7757-x86.fpk",
+              "sha256": "473fca2ab470b7d93fac61bc8fe4b0e3c241c8c29a2481a4d01890dc48010dcb",
+              "size": 60700054
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7757/Magpie-0.1.7757-arm.fpk",
+              "sha256": "81f643a65a437fdf90e101818c8a0321039b049941639ddc87900bf3d3033f0a",
+              "size": 56762904
+            }
+          }
         }
       },
       "service_port": "3430",
