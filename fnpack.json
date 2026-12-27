@@ -1083,6 +1083,22 @@
               "size": 102287035
             }
           }
+        },
+        "0.26.0": {
+          "changelog": "跟随上游 v0.26.0：应用可以保存多台电脑并随时切换，也不占用手机的 VPN。",
+          "updated_at": "2026-12-27T13:13:41Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.26.0/PiWeb-0.26.0-x86.fpk",
+              "sha256": "954e533aba8ec672c866475568493099b418401705ed069c64f7b787f44411d6",
+              "size": 104909509
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.26.0/PiWeb-0.26.0-arm.fpk",
+              "sha256": "e9dc5053887a81ce70375b3809d15508ac4a2d1a86d88cb7ffd16876d2823345",
+              "size": 101714857
+            }
+          }
         }
       },
       "service_port": "30141",
