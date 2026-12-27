@@ -378,6 +378,22 @@
               "size": 56762904
             }
           }
+        },
+        "0.1.7854": {
+          "changelog": "跟随上游 v0.1.7854：When you add a provider, it now glides down to the catalog under the list.",
+          "updated_at": "2026-12-27T13:19:06Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7854/Magpie-0.1.7854-x86.fpk",
+              "sha256": "855872f8544c56d32c688364e76acdbf13381f3ee9c15e1ff89e40a640eea3d3",
+              "size": 60807181
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7854/Magpie-0.1.7854-arm.fpk",
+              "sha256": "acc08eb443119511a22923c0cb9173c44ed92de192674822b91a064a9345383e",
+              "size": 56792217
+            }
+          }
         }
       },
       "service_port": "3430",
