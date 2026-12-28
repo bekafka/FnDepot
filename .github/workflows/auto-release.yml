@@ -68,44 +68,12 @@ jobs:
           MANIFEST=.github/auto-release-apps.json
           [ -f "$MANIFEST" ] || { echo "::error::清单不存在：$MANIFEST"; exit 1; }
 
-          # ── 严格 semver 比较 ────────────────────────────────────────────
-          # vergt A B → A 严格大于 B 时返回 0（真）
-          # 规则：数字核心逐段比；核心相同则「有 prerelease 的 < 无 prerelease」；
-          #       都带 prerelease 则逐段比，纯数字段按数值、其余按字典。
+          # ── 严格 semver 比较：唯一实现在 tools/semver.py ──────────────
+          # vergt A B → A 严格大于 B 时返回 0（真）。
+          # 规则：数字核心逐段比；同核心下 `x.y.z-r`（纯数字）是打包修订，排在稳定版之后；
+          # 其它后缀（alpha/beta/rc）是真 prerelease，排在稳定版之前。
           vergt() {
-            local a="${1#v}" b="${2#v}"
-            [ "$a" = "$b" ] && return 1
-            local a_core="${a%%-*}" b_core="${b%%-*}" a_pre="" b_pre=""
-            [[ "$a" == *-* ]] && a_pre="${a#*-}"
-            [[ "$b" == *-* ]] && b_pre="${b#*-}"
-            local -a ac bc
-            IFS=. read -ra ac <<< "$a_core"
-            IFS=. read -ra bc <<< "$b_core"
-            local i x y
-            for i in 0 1 2; do
-              x="${ac[i]:-0}"; y="${bc[i]:-0}"
-              if ((x != y)); then ((x > y)); return; fi
-            done
-            [ -z "$a_pre" ] && [ -n "$b_pre" ] && return 0
-            [ -n "$a_pre" ] && [ -z "$b_pre" ] && return 1
-            [ -z "$a_pre" ] && [ -z "$b_pre" ] && return 1
-            local -a ap bp
-            IFS=. read -ra ap <<< "$a_pre"
-            IFS=. read -ra bp <<< "$b_pre"
-            local n=${#ap[@]}; ((${#bp[@]} > n)) && n=${#bp[@]}
-            local s t
-            for ((i=0; i<n; i++)); do
-              s="${ap[i]:-}"; t="${bp[i]:-}"
-              [ -z "$s" ] && [ -z "$t" ] && return 1
-              [ -z "$s" ] && return 1
-              [ -z "$t" ] && return 0
-              if [[ "$s" =~ ^[0-9]+$ && "$t" =~ ^[0-9]+$ ]]; then
-                if ((10#$s != 10#$t)); then ((10#$s > 10#$t)); return; fi
-              else
-                if [[ "$s" != "$t" ]]; then [[ "$s" > "$t" ]]; return; fi
-              fi
-            done
-            return 1
+            python3 tools/semver.py gt "${1#v}" "${2#v}"
           }
 
           # 索引里已发布的最大版本（无则空）。逐个比较，不依赖 sort。
@@ -246,7 +214,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    uses: bekafka/FnFactory/.github/workflows/_build-fpk.yml@v8
+    uses: bekafka/FnFactory/.github/workflows/_build-fpk.yml@v9
     with:
       app_key:      ${{ matrix.app }}
       version:      ${{ matrix.version }}

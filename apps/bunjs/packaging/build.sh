@@ -33,24 +33,17 @@ DL_BASE="${BUN_DL_BASE:-https://github.com}"
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 case "$ARCH" in
-  arm64) ASSET="bun-linux-aarch64.zip"; ELF_WANT="b700" ;;
-  amd64) ASSET="bun-linux-x64.zip"     ; ELF_WANT="3e00" ;;
+  arm64) ASSET="bun-linux-aarch64.zip" ;;
+  amd64) ASSET="bun-linux-x64.zip"     ;;
   *) echo "unsupported ARCH=$ARCH" >&2; exit 2 ;;
 esac
 
-CURL=(curl -fsSL --retry 3 --retry-delay 2 --retry-connrefused -m 1800)
-[ -n "$PROXY" ] && CURL+=(--proxy "$PROXY")
+# shellcheck source=../../_shared/release-fetch.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_shared/release-fetch.sh"
+# bun 的 zip 较大，超时给到 1800 秒
+release_curl_init "$PROXY" 1800
 
 mkdir -p "$CACHE_DIR/$VERSION"
-
-fetch() { # $1=url $2=dest
-  local url="$1" dest="$2"
-  if [ -s "$dest" ]; then log "缓存命中：$(basename "$dest")"; return 0; fi
-  rm -f "$dest.part"
-  log "下载 $url"
-  if "${CURL[@]}" -o "$dest.part" "$url"; then mv -f "$dest.part" "$dest"; return 0; fi
-  rm -f "$dest.part"; return 1
-}
 
 # ── 1. 取汇总校验清单，挑出本架构那一行 ─────────────────────────────────────
 SUMS="$CACHE_DIR/$VERSION/SHASUMS256.txt"
@@ -66,11 +59,7 @@ log "校验源：SHASUMS256.txt → $ASSET"
 
 # ── 2. 下载资产并校验 ───────────────────────────────────────────────────────
 fetch "$DL_BASE/$UPSTREAM_REPO/releases/download/$TAG/$ASSET" "$CACHE_DIR/$VERSION/$ASSET"
-ACTUAL="$(sha256sum "$CACHE_DIR/$VERSION/$ASSET" | awk '{print $1}')"
-if [ "$ACTUAL" != "$EXPECTED" ]; then
-  echo "sha256 不符：期望 $EXPECTED 实际 $ACTUAL（上游可能重传了资产，删缓存重试）" >&2
-  exit 4
-fi
+ACTUAL="$(verify_sha256 "$CACHE_DIR/$VERSION/$ASSET" "$EXPECTED")"
 log "sha256 校验通过：$ACTUAL"
 
 # ── 3. 解 zip、找可执行文件、核对架构 ───────────────────────────────────────
@@ -89,11 +78,7 @@ BIN_BUN="$(find "$WORK" -type f -name bun -perm -u+x -print -quit 2>/dev/null ||
   echo "zip 里没有 bun 可执行文件（实际内容：$(find "$WORK" -type f | head -5 | tr '\n' ' ')）" >&2
   exit 5; }
 
-MACHINE="$(od -An -tx1 -j18 -N2 "$BIN_BUN" | tr -d ' \n')"
-if [ "$MACHINE" != "$ELF_WANT" ]; then
-  echo "ELF 架构与 ARCH=$ARCH 不符（e_machine=$MACHINE，期望 $ELF_WANT）" >&2
-  exit 6
-fi
+MACHINE="$(check_elf_arch "$BIN_BUN" "$ARCH")"
 log "ELF 架构核对通过：$ARCH ($MACHINE)"
 
 # ── 4. 铺进 payload ─────────────────────────────────────────────────────────

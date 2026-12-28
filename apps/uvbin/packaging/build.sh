@@ -35,48 +35,17 @@ DL_BASE="${UV_DL_BASE:-https://github.com}"
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 case "$ARCH" in
-  arm64) TARGET="aarch64-unknown-linux-gnu"; ELF_WANT="b700" ;;
-  amd64) TARGET="x86_64-unknown-linux-gnu" ; ELF_WANT="3e00" ;;
+  arm64) TARGET="aarch64-unknown-linux-gnu" ;;
+  amd64) TARGET="x86_64-unknown-linux-gnu" ;;
   *) echo "unsupported ARCH=$ARCH" >&2; exit 2 ;;
 esac
 ASSET="uv-${TARGET}.tar.gz"
 
-CURL=(curl -fsSL --retry 3 --retry-delay 2 --retry-connrefused -m 1200)
-[ -n "$PROXY" ] && CURL+=(--proxy "$PROXY")
-# 同 pnpm：未认证调 api.github.com 只有 60 次/小时（按出口 IP），共享 NAT 会被打光
-# 导致随机 403。CI 由 _build-fpk.yml 注入只读 GITHUB_TOKEN → 5000 次/小时。
-if [ -n "${GITHUB_TOKEN:-}" ]; then
-  CURL+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-fi
+# shellcheck source=../../_shared/release-fetch.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_shared/release-fetch.sh"
+release_curl_init "$PROXY" 1200
 
 mkdir -p "$CACHE_DIR/$VERSION"
-
-fetch() { # $1=url $2=dest  （失败返回非零，不中断脚本，由调用方决定是否致命）
-  local url="$1" dest="$2" err rc=0
-  if [ -s "$dest" ]; then
-    log "缓存命中：$(basename "$dest")"
-    return 0
-  fi
-  rm -f "$dest.part"
-  log "下载 $url"
-  err="$(mktemp)"
-  "${CURL[@]}" -o "$dest.part" "$url" 2>"$err" || rc=$?
-  if [ "$rc" -ne 0 ]; then
-    rm -f "$dest.part"
-    cat "$err" >&2
-    if [ "$rc" -eq 22 ] && grep -q ' 403' "$err"; then
-      printf '%s\n' \
-        "下载被拒（403）：$url" \
-        "  多半是 api.github.com 未认证限流（60 次/小时/IP）；" \
-        "  请确认 GITHUB_TOKEN 已注入（限额 5000 次/小时）。" >&2
-    fi
-    rm -f "$err"
-    return "$rc"
-  fi
-  rm -f "$err"
-  mv -f "$dest.part" "$dest"
-  return 0
-}
 
 # ── 1. 校验来源：优先上游 .sha256 文件，其次 release 元数据 digest ───────────
 EXPECTED=""
@@ -88,20 +57,7 @@ fi
 if [ -z "$EXPECTED" ]; then
   META="$CACHE_DIR/$VERSION/release.json"
   fetch "$API_BASE/repos/$UPSTREAM_REPO/releases/tags/$TAG" "$META" || true
-  EXPECTED="$(ASSET="$ASSET" python3 - "$META" <<'PY' 2>/dev/null || true
-import json, os, sys
-try:
-    data = json.load(open(sys.argv[1]))
-except Exception:
-    raise SystemExit(0)
-for a in data.get("assets", []):
-    if a.get("name") == os.environ["ASSET"]:
-        d = a.get("digest") or ""
-        if d.startswith("sha256:"):
-            print(d.split(":", 1)[1])
-        break
-PY
-)"
+  EXPECTED="$(release_asset_digest "$META" "$ASSET")"
   [ -n "$EXPECTED" ] && log "校验源：release 元数据 digest"
 fi
 [ -n "$EXPECTED" ] || {
@@ -111,11 +67,7 @@ fi
 
 # ── 2. 下载资产并校验 ───────────────────────────────────────────────────────
 fetch "$DL_BASE/$UPSTREAM_REPO/releases/download/$TAG/$ASSET" "$CACHE_DIR/$VERSION/$ASSET"
-ACTUAL="$(sha256sum "$CACHE_DIR/$VERSION/$ASSET" | awk '{print $1}')"
-if [ "$ACTUAL" != "$EXPECTED" ]; then
-  echo "sha256 不符：期望 $EXPECTED 实际 $ACTUAL（上游可能重传了资产，删缓存重试）" >&2
-  exit 4
-fi
+ACTUAL="$(verify_sha256 "$CACHE_DIR/$VERSION/$ASSET" "$EXPECTED")"
 log "sha256 校验通过：$ACTUAL"
 
 # ── 3. 解包、找可执行文件、核对架构 ─────────────────────────────────────────
@@ -126,11 +78,7 @@ tar -xzf "$CACHE_DIR/$VERSION/$ASSET" -C "$WORK"
 BIN_UV="$(find "$WORK" -type f -name uv -perm -u+x -print -quit 2>/dev/null || true)"
 [ -n "$BIN_UV" ] || { echo "压缩包里没有 uv 可执行文件（实际内容：$(find "$WORK" -maxdepth 2 -type f | head -5 | tr '\n' ' ')）" >&2; exit 5; }
 
-MACHINE="$(od -An -tx1 -j18 -N2 "$BIN_UV" | tr -d ' \n')"
-if [ "$MACHINE" != "$ELF_WANT" ]; then
-  echo "ELF 架构与 ARCH=$ARCH 不符（e_machine=$MACHINE，期望 $ELF_WANT）" >&2
-  exit 6
-fi
+MACHINE="$(check_elf_arch "$BIN_UV" "$ARCH")"
 log "ELF 架构核对通过：$ARCH ($MACHINE)"
 
 BIN_UVX="$(find "$WORK" -type f -name uvx -print -quit 2>/dev/null || true)"

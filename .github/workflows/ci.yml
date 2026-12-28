@@ -1,0 +1,55 @@
+# FnDepot 自己的门禁：push / PR 时跑，不碰外网、不发版。
+# 覆盖：索引与 README 一致性、YAML/JSON 可解析、shell 语法与 shellcheck、tools 单测。
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 索引与工具自检
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: 检出
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 安装检查工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-yaml shellcheck
+
+      - name: 索引一致性（离线）
+        run: python3 tools/verify.py --no-net
+
+      - name: YAML / JSON 可解析
+        run: |
+          python3 - <<'PY'
+          import glob, json, yaml
+          for path in sorted(glob.glob(".github/workflows/*.yml")):
+              with open(path, encoding="utf-8") as fh:
+                  yaml.safe_load(fh)
+          for path in (".github/auto-release-apps.json", "fnpack.json", "categories.json"):
+              with open(path, encoding="utf-8") as fh:
+                  json.load(fh)
+          print("yaml/json ok")
+          PY
+
+      - name: shell 语法与 shellcheck
+        run: |
+          set -euo pipefail
+          for f in tools/*.sh apps/*/build-local.sh apps/*/packaging/build.sh apps/*/tests/accept.sh; do
+            [ -e "$f" ] || continue
+            bash -n "$f"
+          done
+          shellcheck -S error tools/*.sh apps/*/build-local.sh
+
+      - name: 工具单元测试
+        run: python3 -m unittest discover -s tests -q

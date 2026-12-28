@@ -35,28 +35,17 @@ DL_BASE="${GH_DL_BASE:-https://github.com}"
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 case "$ARCH" in
-  arm64) ASSET="gh_${VERSION}_linux_arm64.tar.gz" ; ELF_WANT="b700" ;;
-  amd64) ASSET="gh_${VERSION}_linux_amd64.tar.gz" ; ELF_WANT="3e00" ;;
+  arm64) ASSET="gh_${VERSION}_linux_arm64.tar.gz" ;;
+  amd64) ASSET="gh_${VERSION}_linux_amd64.tar.gz" ;;
   *) echo "unsupported ARCH=$ARCH" >&2; exit 2 ;;
 esac
 CHECKSUMS="gh_${VERSION}_checksums.txt"
 
-CURL=(curl -fsSL --retry 3 --retry-delay 2 --retry-connrefused -m 1200)
-[ -n "$PROXY" ] && CURL+=(--proxy "$PROXY")
+# shellcheck source=../../_shared/release-fetch.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_shared/release-fetch.sh"
+release_curl_init "$PROXY" 1200
 
 mkdir -p "$CACHE_DIR/$TAG"
-
-fetch() { # $1=url $2=dest
-  local url="$1" dest="$2"
-  if [ -s "$dest" ]; then
-    log "缓存命中：$(basename "$dest")"
-    return 0
-  fi
-  rm -f "$dest.part"
-  log "下载 $url"
-  "${CURL[@]}" -o "$dest.part" "$url"
-  mv -f "$dest.part" "$dest"
-}
 
 BASE_URL="$DL_BASE/$UPSTREAM_REPO/releases/download/$TAG"
 
@@ -66,11 +55,7 @@ fetch "$BASE_URL/$CHECKSUMS" "$CACHE_DIR/$TAG/$CHECKSUMS"
 
 EXPECTED="$(grep -E "[[:space:]]${ASSET}\$" "$CACHE_DIR/$TAG/$CHECKSUMS" | awk '{print $1}' | head -n 1)"
 [ -n "$EXPECTED" ] || { echo "$CHECKSUMS 里没有 $ASSET 的校验值" >&2; exit 3; }
-ACTUAL="$(sha256sum "$CACHE_DIR/$TAG/$ASSET" | awk '{print $1}')"
-if [ "$ACTUAL" != "$EXPECTED" ]; then
-  echo "sha256 不符：期望 $EXPECTED 实际 $ACTUAL（上游可能重传了资产，删缓存重试）" >&2
-  exit 4
-fi
+ACTUAL="$(verify_sha256 "$CACHE_DIR/$TAG/$ASSET" "$EXPECTED")"
 log "sha256 校验通过（来源：上游 $CHECKSUMS）：$ACTUAL"
 
 # ── 2. 解包并核对架构 ───────────────────────────────────────────────────────
@@ -88,12 +73,7 @@ BIN="$(find "$WORK" -maxdepth 3 -type f -path '*/bin/gh' | head -n 1)"
 GH_ROOT="$(dirname "$(dirname "$BIN")")"   # 含 bin/ 与 share/ 的那一层
 echo "解包结构：GH_ROOT=$GH_ROOT"
 
-# ELF e_machine（偏移 18 字节，小端）：0xB7=aarch64，0x3E=x86-64
-MACHINE="$(od -An -tx1 -j18 -N2 "$BIN" | tr -d ' \n')"
-if [ "$MACHINE" != "$ELF_WANT" ]; then
-  echo "ELF 架构与 ARCH=$ARCH 不符（e_machine=$MACHINE，期望 $ELF_WANT）" >&2
-  exit 6
-fi
+MACHINE="$(check_elf_arch "$BIN" "$ARCH")"
 log "ELF 架构核对通过：$ARCH ($MACHINE)"
 
 # ── 3. 铺进 payload ─────────────────────────────────────────────────────────

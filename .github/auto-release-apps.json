@@ -41,7 +41,7 @@
       "tag_pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.]+)?$",
       "cooldown_hours": 12,
       "changelog_from": "release_body",
-      "note": "【2026-12-01 暂停跟版：用户决定先停，不再自动出包】条目与历史保留，恢复只改 enabled 回 true。原口径：只跟正式版（2026-10-25 起，此前 2026-10-24 曾同时跟 beta）。上游已进稳定期：2.0.0 / 2.0.1 均为正式版，beta 线停在 beta.52（2026-10-21）不再推进。本应用跑在 NAS 当生产服务，不宜自动跟进 beta。tag_pattern 仍保留 -suffix 分支，便于手动 -f version=... 指定某个 beta。包版本必须等于上游版本：CI 把 VERSION 同时当镜像 tag 与 git tag 用，做安全修订（如 .1 后缀）须走本地 build-local.sh + UPSTREAM_VERSION。"
+      "note": "已暂停跟版：enabled=false 是暂停、不是删除，条目与历史保留，恢复只改 enabled 回 true。口径：只跟正式版；tag_pattern 保留 -suffix 分支，便于手动 -f version=... 指定某个 beta。本应用跑在 NAS 当生产服务，不宜自动跟进 beta。包版本必须等于上游版本：CI 把 VERSION 同时当镜像 tag 与 git tag 用，做安全修订（如 .1 后缀）须走本地 build-local.sh + UPSTREAM_VERSION。"
     },
     "pnpm": {
       "enabled": true,
@@ -86,7 +86,7 @@
       "tag_pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$",
       "cooldown_hours": 24,
       "changelog_from": "release_body",
-      "note": "【2026-12-01 起暂停跟版：用户决定先停，不再自动出包】本条目是为「将来要不要恢复」留位——此前它从未纳入跟版清单，0.20.1 是手工发的。恢复时先确认 apps/PhotoCraft/packaging/build.sh 的上游 Web 包与字体 sha256 仍对得上（它只取上游预编译 wasm，不在本地重编）。"
+      "note": "已暂停跟版：enabled=false 只是暂停，条目为将来恢复留位（当前版本是手工发的）。恢复前先确认 apps/PhotoCraft/packaging/build.sh 的上游 Web 包与字体 sha256 仍对得上（只取上游预编译 wasm，不在本地重编）。"
     }
   }
 }

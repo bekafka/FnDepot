@@ -35,62 +35,22 @@ DL_BASE="${PNPM_DL_BASE:-https://github.com}"
 log() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 
 case "$ARCH" in
-  arm64) ASSET="pnpm-linux-arm64.tar.gz" ; ELF_WANT="b700" ;;
-  amd64) ASSET="pnpm-linux-x64.tar.gz"   ; ELF_WANT="3e00" ;;
+  arm64) ASSET="pnpm-linux-arm64.tar.gz" ;;
+  amd64) ASSET="pnpm-linux-x64.tar.gz"   ;;
   *) echo "unsupported ARCH=$ARCH" >&2; exit 2 ;;
 esac
 
-CURL=(curl -fsSL --retry 3 --retry-delay 2 --retry-connrefused -m 1200)
-[ -n "$PROXY" ] && CURL+=(--proxy "$PROXY")
-# 未认证调 api.github.com 只有 60 次/小时（按出口 IP 计）。GitHub hosted runner
-# 的出口是共享 NAT，配额会被同池的其它 job 打光，导致随机 403（2026-12-01 事故）。
-# CI 由 _build-fpk.yml 注入只读 GITHUB_TOKEN：配额升到 5000 次/小时。
-if [ -n "${GITHUB_TOKEN:-}" ]; then
-  CURL+=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
-fi
+# shellcheck source=../../_shared/release-fetch.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/_shared/release-fetch.sh"
+release_curl_init "$PROXY" 1200
 
 mkdir -p "$CACHE_DIR/$TAG"
 META="$CACHE_DIR/$TAG/release.json"
 
-fetch() { # $1=url $2=dest
-  local url="$1" dest="$2" rc=0
-  if [ -s "$dest" ]; then
-    log "缓存命中：$(basename "$dest")"
-    return 0
-  fi
-  rm -f "$dest.part"
-  log "下载 $url"
-  "${CURL[@]}" -o "$dest.part" "$url" || rc=$?
-  if [ "$rc" -ne 0 ]; then
-    rm -f "$dest.part"
-    case "$rc" in
-      22) printf '%s\n' \
-            "下载被拒（HTTP 错误，curl 退出 22）：$url" \
-            "  若是 api.github.com 返回 403，通常是未认证限流（60 次/小时/IP）；" \
-            "  请确认 GITHUB_TOKEN 已注入（限额 5000 次/小时），或稍后重试。" >&2 ;;
-      28) echo "下载超时（curl 退出 28）：$url" >&2 ;;
-      *)  echo "下载失败（curl 退出 $rc）：$url" >&2 ;;
-    esac
-    return "$rc"
-  fi
-  mv -f "$dest.part" "$dest"
-}
-
 # ── 1. 取 release 元数据，拿到上游自己登记的 sha256 摘要 ────────────────────
 fetch "$API_BASE/repos/$UPSTREAM_REPO/releases/tags/$TAG" "$META"
 
-EXPECTED="$(ASSET="$ASSET" python3 - "$META" <<'PY'
-import json, os, sys
-asset_name = os.environ["ASSET"]
-data = json.load(open(sys.argv[1]))
-for a in data.get("assets", []):
-    if a.get("name") == asset_name:
-        digest = a.get("digest") or ""
-        if digest.startswith("sha256:"):
-            print(digest.split(":", 1)[1])
-        break
-PY
-)"
+EXPECTED="$(release_asset_digest "$META" "$ASSET")"
 [ -n "$EXPECTED" ] || {
   echo "release 元数据里没有 $ASSET 的 sha256 摘要（上游可能改了校验方式，停止打包）" >&2
   exit 3
@@ -98,11 +58,7 @@ PY
 
 # ── 2. 下载资产并校验 ───────────────────────────────────────────────────────
 fetch "$DL_BASE/$UPSTREAM_REPO/releases/download/$TAG/$ASSET" "$CACHE_DIR/$TAG/$ASSET"
-ACTUAL="$(sha256sum "$CACHE_DIR/$TAG/$ASSET" | awk '{print $1}')"
-if [ "$ACTUAL" != "$EXPECTED" ]; then
-  echo "sha256 不符：期望 $EXPECTED 实际 $ACTUAL（上游可能重传了资产，删缓存重试）" >&2
-  exit 4
-fi
+ACTUAL="$(verify_sha256 "$CACHE_DIR/$TAG/$ASSET" "$EXPECTED")"
 log "sha256 校验通过（来源：release 元数据 digest）：$ACTUAL"
 
 # ── 3. 解包并核对架构 ───────────────────────────────────────────────────────
@@ -113,12 +69,7 @@ tar -xzf "$CACHE_DIR/$TAG/$ASSET" -C "$WORK"
 BIN="$WORK/pnpm"
 [ -f "$BIN" ] || { echo "压缩包里没有 pnpm 可执行文件（实际内容：$(ls -A "$WORK" | tr '\n' ' ')）" >&2; exit 5; }
 
-# ELF e_machine（偏移 18 字节，小端）：0xB7=aarch64，0x3E=x86-64
-MACHINE="$(od -An -tx1 -j18 -N2 "$BIN" | tr -d ' \n')"
-if [ "$MACHINE" != "$ELF_WANT" ]; then
-  echo "ELF 架构与 ARCH=$ARCH 不符（e_machine=$MACHINE，期望 $ELF_WANT）" >&2
-  exit 6
-fi
+MACHINE="$(check_elf_arch "$BIN" "$ARCH")"
 log "ELF 架构核对通过：$ARCH ($MACHINE)"
 
 # ── 4. 铺进 payload ─────────────────────────────────────────────────────────
