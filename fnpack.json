@@ -394,6 +394,22 @@
               "size": 56792217
             }
           }
+        },
+        "0.1.7932": {
+          "changelog": "跟随上游 v0.1.7932：An answer from a provider or an MCP server that the gateway passes on as it came can no longer run as a page of the gateway's own. A web page could open such an address on this com",
+          "updated_at": "2026-12-28T22:31:03Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7932/Magpie-0.1.7932-x86.fpk",
+              "sha256": "fc343a1a11df447e59f52ba178c7021af62089dc0c7387eadc46cd0e14b53711",
+              "size": 60984958
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.7932/Magpie-0.1.7932-arm.fpk",
+              "sha256": "6841cca91813cf4bcf02f77445eb5be8c5891f3d24f7492e531f026af89dfdb1",
+              "size": 56953323
+            }
+          }
         }
       },
       "service_port": "3430",
