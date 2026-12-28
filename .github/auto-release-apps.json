@@ -87,6 +87,12 @@
       "cooldown_hours": 24,
       "changelog_from": "release_body",
       "note": "已暂停跟版：enabled=false 只是暂停，条目为将来恢复留位（当前版本是手工发的）。恢复前先确认 apps/PhotoCraft/packaging/build.sh 的上游 Web 包与字体 sha256 仍对得上（只取上游预编译 wasm，不在本地重编）。"
+    },
+    "HaoPanU": {
+      "enabled": false,
+      "include_prerelease": false,
+      "cooldown_hours": 0,
+      "note": "自建应用，源码在私有仓库，不跟上游自动发版：新版本由维护者在本地编译二进制（amd64/arm64），发布到本仓库 Release HaoPanU-bin-v<ver>（含 SHA256SUMS）后，手动触发 build-app.yml 发版。"
     }
   }
 }

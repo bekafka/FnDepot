@@ -1192,6 +1192,30 @@
       },
       "service_port": "28996",
       "readme_url": "assets/FnComponent/README.md"
+    },
+    "HaoPanU": {
+      "display_name": "好盘友",
+      "desc": "网盘资源聚合搜索网关：输入关键词，一次并发查询多个上游网盘搜索站，归一化、去重、排序后在网页里返回。不建索引、不采资源；默认端口 10022，以低权限用户运行，可安装、可升级、卸载可选保留配置。",
+      "platform": [
+        "x86",
+        "arm"
+      ],
+      "categories": [
+        "系统工具"
+      ],
+      "icon_url": "assets/HaoPanU/ICON.PNG",
+      "run_as": "package",
+      "install_type": "",
+      "is_docker": false,
+      "distributor": "bekafka",
+      "distributor_url": "https://github.com/bekafka/FnDepot",
+      "maintainer": "bekafka",
+      "maintainer_url": "https://github.com/bekafka/FnDepot",
+      "source_author": "bekafka",
+      "source_author_url": "https://github.com/bekafka/FnDepot",
+      "releases": {},
+      "service_port": "10022",
+      "readme_url": "assets/HaoPanU/README.md"
     }
   }
 }

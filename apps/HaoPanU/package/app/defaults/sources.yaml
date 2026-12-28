@@ -1,0 +1,182 @@
+# 好盘友 · 运维旋钮
+#
+# 这里只有「改一行就生效」的开关。解析逻辑在 internal/adapter/*.go 里，
+# 不放在配置里 —— 见 ARCHITECTURE.md §3.1。
+#
+# 改完发 SIGHUP 即热重载：kill -HUP $(pidof haopanu)
+# 配置写错时重载失败、旧配置继续生效，服务不会停。
+
+# 预算按实测延迟设定（2026-10-23 多次取样）：
+#   同步源：ssgo 2.0~4.5s / kkpan 1.4~3.2s / msmy 0.7~1.0s / pansearch 1.8~2.5s
+#           pikasoo 1.6~2.0s / yunso 2.1~5.3s（含限速门等待）
+#   慢源（lazy，不进首屏）：alipansou 1.3~6.2s / cuppaso 6.3~20.8s /
+#           aliso 3.8~10.4s / xuebapan 3.5~6.0s
+# 原文档假设的 2500ms 总预算 + 900ms 单源超时，会导致所有源超时、系统完全不可用。
+budget_ms: 8000
+
+defaults:
+  timeout_ms: 1200
+  weight: 1.0
+
+sources:
+  - id: ssgo
+    enabled: true
+    weight: 1.0
+    timeout_ms: 5000
+    note: "首选，字段干净"
+
+  - id: kkpan
+    enabled: true
+    weight: 0.9
+    timeout_ms: 4000
+    note: "分页稳定，只收夸克"
+
+  - id: msmy
+    enabled: true
+    weight: 1.0
+    timeout_ms: 2500
+    async: true
+    note: "异步轮询，直接给链接"
+
+  - id: alipansou
+    enabled: true
+    weight: 0.8
+    # 这个源要两次往返（首页取自举载荷 + 搜索页），实测总耗时 1.3~6.2s，
+    # 波动很大。它提供大量阿里云盘结果，不该丢；但它太慢，不该阻塞首屏。
+    # 标为 lazy：首屏不等它，在后台跑完后通过 pending 补进来。
+    lazy: true
+    timeout_ms: 8000
+    note: "只收阿里云盘，后台补齐"
+
+  - id: pansearch
+    enabled: true
+    weight: 0.6
+    timeout_ms: 4000
+    note: "数据较杂，按链接拆分"
+
+  - id: pds
+    enabled: true
+    weight: 0.7
+    timeout_ms: 4000
+    note: "加密接口，链接每日限次"
+
+  - id: kkso
+    enabled: true
+    weight: 0.5
+    timeout_ms: 4000
+    note: "网页搜索，偶发 502"
+
+  - id: pikasoo
+    enabled: true
+    weight: 0.8
+    timeout_ms: 6000
+    note: "单请求网页搜索，每页 10 条"
+
+  - id: yunso
+    enabled: true
+    weight: 0.7
+    # 这个源有间歇人机验证墙（code=-2），恢复窗口 40~90s。
+    # 适配器内部已串行化 + 强制 4s 最小间隔，所以一次请求可能要先等几秒；
+    # 超时给到 12s，否则正常等待会被误判成超时、白白把源推向熔断。
+    timeout_ms: 12000
+    note: "夸克为主，有验证墙需限速"
+
+  # ---- 第二批接入（2026-10-23 逆向）----
+  #
+  # 这三个源的价值是「补平台缺口」：现有 7 个源里几乎没有百度网盘，
+  # 而 aliso 出阿里云盘、学霸盘出百度网盘（带提取码），正好补上。
+  #
+  # 代价：这三站的列表页都不给网盘链接，真实链接只在每条结果的详情/跳转页：
+  #   aliso / 学霸盘 → /goto/<hash>.html（AES 跳转页）
+  #   cuppaso        → /share/<id>（详情页里第一个 btn-green 链接）
+  # 所以 1 条结果 = 2 次请求。适配器分别只解前 12 / 12 / 10 条，
+  # 并发 6/6/4，实测 aliso 5.4~10.4s、学霸盘 6.0s、cuppaso 8~15s ——
+  # 三个都**必须 lazy**，不能阻塞首屏。
+
+  - id: cuppaso
+    enabled: true
+    weight: 0.8
+    lazy: true
+    timeout_ms: 20000
+    note: "阿里+迅雷，逐条取链接"
+
+  - id: aliso
+    enabled: true
+    weight: 0.9
+    lazy: true
+    timeout_ms: 20000
+    note: "阿里云盘，需跳转页取链"
+
+  - id: xuebapan
+    enabled: true
+    weight: 0.9
+    lazy: true
+    timeout_ms: 20000
+    note: "百度网盘，带提取码"
+
+  # ---- 第三批接入（2026-12-28 逆向）----
+  #
+  # 下歌吧：JSON API，但列表接口不返回链接（服务端显式删掉了 url），
+  # 每条要 POST /api/source/geturl 取「转存后的临时分享链接」。
+  # 一页 10 条 = 1 次搜索 + 10 次 geturl；geturl 网关限流 15 次/分钟，
+  # 适配器并发 4 且本地按 12 次/分钟自限。拿满一页约 1~7s，必须 lazy。
+
+  - id: xiageba
+    enabled: true
+    weight: 0.8
+    lazy: true
+    timeout_ms: 20000
+    note: "搜索后逐条取链，单页 10 条"
+
+  # ---- 第四批（2026-12-28 从 fish2018/pansou 插件调研后接入）----
+  #
+  # 这几个源的协议细节见 internal/adapter/<id>.go 文件头注释与
+  # docs/recon-20261228/pansou.md。haitunsou/quarkres 是单请求同步源；
+  # 其余三个需要逐条二跳取链接，必须 lazy。
+
+  - id: haitunsou
+    enabled: true
+    weight: 0.8
+    lazy: true
+    timeout_ms: 12000
+    note: "页面内嵌数据，直接给链接"
+
+  - id: quarkres
+    enabled: true
+    weight: 0.8
+    timeout_ms: 6000
+    note: "单请求直接给链接"
+
+  - id: buerchen
+    enabled: true
+    weight: 0.7
+    lazy: true
+    timeout_ms: 15000
+    note: "列表 + 逐条解密链接"
+
+  - id: erxiaopan
+    enabled: true
+    weight: 0.8
+    lazy: true
+    timeout_ms: 20000
+    note: "逐条详情页取链接"
+
+  - id: pan365
+    enabled: true
+    weight: 0.7
+    lazy: true
+    timeout_ms: 20000
+    note: "搜索后逐条转存取链"
+
+  # ---- 第五批（2026-12-29 复测恢复）----
+  #
+  # 盘搜自建站（pan.ailinux.de）：2026-12-29 复测发现 /api/search 已恢复 200
+  # （此前 origin 的 /api/ 整体 502）。它是 PanSou 接口，一次请求返回其
+  # 插件+TG 频道聚合的 merged_by_type（三体 约 189 条 / 60KB / ~5s），必须 lazy。
+
+  - id: ailinux
+    enabled: true
+    weight: 0.7
+    lazy: true
+    timeout_ms: 15000
+    note: "聚合接口，一次返回全部"

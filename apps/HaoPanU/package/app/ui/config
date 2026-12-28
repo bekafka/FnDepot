@@ -1,0 +1,13 @@
+{
+  ".url": {
+    "HaoPanU.main": {
+      "title": "好盘友",
+      "icon": "images/icon_{0}.png",
+      "type": "url",
+      "protocol": "http",
+      "port": "${wizard_port}",
+      "url": "/",
+      "allUsers": true
+    }
+  }
+}

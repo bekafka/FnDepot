@@ -1,0 +1,43 @@
+#!/bin/bash
+# 卸载后：
+#   keep  （默认）→ 什么都不删：sources.yaml 数据源配置与日志都留着，重装即沿用
+#   purge        → 删除应用状态（config.env、sources.yaml、日志、pid、临时目录）
+#
+# 好盘友不保存搜索历史、不下载文件：应用目录里只有配置与日志。
+# 路径护栏固定为 /vol1/@appdata/*：不在预期路径时一律不删，
+# 避免 TRIM_PKGVAR 被环境变量污染时 rm -rf 打偏。
+set -u
+
+PKGVAR="${TRIM_PKGVAR:-}"
+MODE="${wizard_uninstall_mode:-keep}"
+
+log() {
+  printf '%s - [uninstall] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" \
+    >> "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>/dev/null || true
+  echo "[uninstall] $1"
+}
+
+case "$MODE" in
+  purge)
+    case "$PKGVAR" in
+      /vol1/@appdata/*)
+        log "完全卸载：删除配置 / 数据源配置 / 日志 / 临时文件"
+        for rel in home tmp; do
+          rm -rf "${PKGVAR:?}/$rel" 2>/dev/null || true
+        done
+        rm -f "$PKGVAR"/.sources-*.tmp "$PKGVAR/config.env" "$PKGVAR/sources.yaml" \
+              "$PKGVAR/app.pid" "$PKGVAR/info.log.1" 2>/dev/null
+        log "残留内容：$(ls -A "$PKGVAR" 2>/dev/null | tr '\n' ' ')"
+        # 日志最后删：前面的记录都写 TRIM_TEMP_LOGFILE，不受影响
+        rm -f "$PKGVAR/info.log" 2>/dev/null
+        ;;
+      *)
+        log "PKGVAR 不在预期路径（$PKGVAR），为安全起见跳过删除"
+        ;;
+    esac
+    ;;
+  *)
+    log "保留配置卸载：sources.yaml 数据源配置与日志都保留，重装后继续使用"
+    ;;
+esac
+exit 0

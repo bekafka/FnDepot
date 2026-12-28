@@ -29,6 +29,7 @@ https://github.com/bekafka/FnDepot
 | [OES3D](assets/OES3D/README.md) | `OES3D` | 1.0.2 | arm | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 网心云 OES 3D 机箱模型与指示灯面板，仅 arm64 |
 | [Pi Web](assets/PiWeb/README.md) | `PiWeb` | 0.26.1 | arm / x86 | [agegr/pi-web](https://github.com/agegr/pi-web) | Pi Coding Agent 的网页界面 |
 | [fnOS组件库](assets/FnComponent/README.md) | `FnComponent` | 1.1.1 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 给 AI 用的飞牛界面参考：约 50 个组件、60 个图标，观感参照飞牛官方音乐应用前端 UI，能看、能抄、能改变量换主题 |
+| [好盘友](assets/HaoPanU/README.md) | `HaoPanU` | 1.0.0 | arm / x86 | [bekafka/FnDepot](https://github.com/bekafka/FnDepot) | 网盘资源聚合搜索：一次搜索并发取回多个上游站点结果，去重排序后返回 |
 
 > 「原作者」指上游项目的创造者与权利源头，链到项目主页；「版本」「架构」由发版流水线同步。打包与发布由本仓库维护。
 

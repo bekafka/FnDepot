@@ -1,0 +1,27 @@
+[
+  {
+    "stepTitle": "卸载 好盘友",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_uninstall_mode",
+        "label": "卸载方式",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留配置卸载（数据源配置与日志都留着，重装后继续用）",
+            "value": "keep"
+          },
+          {
+            "label": "完全卸载（删除数据源配置、日志与临时文件）",
+            "value": "purge"
+          }
+        ]
+      },
+      {
+        "type": "tips",
+        "helpText": "好盘友不保存搜索历史，也没有下载文件：应用目录里只有 sources.yaml 配置与日志。两种方式都不会删除你在「文件」里共享的其它内容。"
+      }
+    ]
+  }
+]
