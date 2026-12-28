@@ -1115,6 +1115,22 @@
               "size": 101714857
             }
           }
+        },
+        "0.26.1": {
+          "changelog": "跟随上游 v0.26.1：**Markdown 预览目录**：点击工具栏按钮，选择标题即可跳转，文档至少有 3 个标题时显示。(#2382)",
+          "updated_at": "2026-12-28T06:24:54Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.26.1/PiWeb-0.26.1-x86.fpk",
+              "sha256": "f4221fb05798a765ed7c7e0604cd45548a6635ead2d51feddd8554540fefdbe4",
+              "size": 104899280
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.26.1/PiWeb-0.26.1-arm.fpk",
+              "sha256": "5cb0b392fe187a39659c4dd39fe0bb99f08f2969343698bbae5eb3e8c848e3b3",
+              "size": 101820517
+            }
+          }
         }
       },
       "service_port": "30141",
