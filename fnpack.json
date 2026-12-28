@@ -1197,8 +1197,8 @@
       "display_name": "好盘友",
       "desc": "网盘资源聚合搜索网关：输入关键词，一次并发查询多个上游网盘搜索站，归一化、去重、排序后在网页里返回。不建索引、不采资源；默认端口 10022，以低权限用户运行，可安装、可升级、卸载可选保留配置。",
       "platform": [
-        "x86",
-        "arm"
+        "arm",
+        "x86"
       ],
       "categories": [
         "系统工具"
@@ -1213,7 +1213,24 @@
       "maintainer_url": "https://github.com/bekafka/FnDepot",
       "source_author": "bekafka",
       "source_author_url": "https://github.com/bekafka/FnDepot",
-      "releases": {},
+      "releases": {
+        "1.0.0": {
+          "changelog": "好盘友 1.0.0 首次上架 fnOS：网盘资源聚合搜索，网页面板默认端口 10022",
+          "updated_at": "2026-12-28T17:58:00Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/HaoPanU-v1.0.0/HaoPanU-1.0.0-x86.fpk",
+              "sha256": "868851d5e16893f8235c0e49a0674943636622f75e1f9b1584d550710b18712b",
+              "size": 3625661
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/HaoPanU-v1.0.0/HaoPanU-1.0.0-arm.fpk",
+              "sha256": "e215f0976cb1830861c7f74dc6d7150ad1f42691e1de46a0d4a29b2b6e3ff612",
+              "size": 3297677
+            }
+          }
+        }
+      },
       "service_port": "10022",
       "readme_url": "assets/HaoPanU/README.md"
     }
