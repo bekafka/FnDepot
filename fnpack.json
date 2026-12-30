@@ -410,6 +410,22 @@
               "size": 56953323
             }
           }
+        },
+        "0.1.8055": {
+          "changelog": "跟随上游 v0.1.8055：OIDC issuer signing keys are now fetched over HTTPS to improve security.",
+          "updated_at": "2026-12-30T06:23:24Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.8055/Magpie-0.1.8055-x86.fpk",
+              "sha256": "72f5428ef23d441d08e69367c748ded37723f504fb3aacb1796c5890c7e324d3",
+              "size": 61305104
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.8055/Magpie-0.1.8055-arm.fpk",
+              "sha256": "a4107d28550e03c3928330fd063a347fd480b664da5e1c37a32c93b8d01074b1",
+              "size": 57251711
+            }
+          }
         }
       },
       "service_port": "3430",
