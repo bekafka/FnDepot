@@ -1163,6 +1163,22 @@
               "size": 101820517
             }
           }
+        },
+        "0.27.0": {
+          "changelog": "跟随上游 v0.27.0：**连接速度大幅提升**：在模拟的远距离网络（延迟 110 ms）中，加载 1 MB 内容从 7.6 秒降到 0.6 秒，快了 10 倍以上。",
+          "updated_at": "2026-12-31T14:38:09Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.27.0/PiWeb-0.27.0-x86.fpk",
+              "sha256": "2daeb19b5cbfe4775a5c9cb34e389a23f24b019d10c47cad77469a999878377b",
+              "size": 105148042
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/PiWeb-v0.27.0/PiWeb-0.27.0-arm.fpk",
+              "sha256": "09d0a9d2375bc17b39f4c6fb7615b745f6b6afb0347bfc0acccf8e3350423f06",
+              "size": 102023624
+            }
+          }
         }
       },
       "service_port": "30141",
