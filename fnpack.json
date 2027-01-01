@@ -442,6 +442,22 @@
               "size": 59268278
             }
           }
+        },
+        "0.1.8228": {
+          "changelog": "跟随上游 v0.1.8228：Artifacts: when you send a page's comment to Codex, its commands can read only its own folder. Before, words in the page (which may be someone else's) could have it read any file o",
+          "updated_at": "2027-01-01T19:55:50Z",
+          "packages": {
+            "x86": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.8228/Magpie-0.1.8228-x86.fpk",
+              "sha256": "8ab43284fea64472dffa58083b97a7ec1e298e1a60b9b8fe9152eac3262169ef",
+              "size": 63845276
+            },
+            "arm": {
+              "download_url": "https://github.com/bekafka/FnDepot/releases/download/Magpie-v0.1.8228/Magpie-0.1.8228-arm.fpk",
+              "sha256": "a321711871b05694fdf2e3fbdc74e442b53827a427ff2de3053a44c4de4290c0",
+              "size": 59727635
+            }
+          }
         }
       },
       "service_port": "3430",
